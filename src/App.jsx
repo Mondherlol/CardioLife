@@ -162,6 +162,8 @@ export default function App() {
             <Route path="/interventions/:id/bon"   element={<InterventionBonPage />} />
             {/* Une formation n'a pas de page : son bon emprunte celle des interventions. */}
             <Route path="/formations/:id/bon"      element={<InterventionBonPage source="formation" />} />
+            {/* Rendez-vous « autre » : bon à lignes libres (qté + libellé). */}
+            <Route path="/rendez-vous/:id/bon"     element={<InterventionBonPage source="appointment" />} />
             {/* Bons de toute une semaine, imprimés d'un coup pour la tournée. */}
             <Route path="/interventions/bons"      element={<InterventionBonsWeekPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

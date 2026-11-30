@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { Download, Printer, RotateCcw, Undo2, X } from 'lucide-react'
+import { Download, Plus, Printer, RotateCcw, Undo2, X } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { getIntervention, saveBon, uploadBonPdf } from '../api/interventions'
 import { getFormationBon, saveFormationBon, uploadFormationBonPdf } from '../api/formations'
+import { getAppointmentBon, saveAppointmentBon, uploadAppointmentBonPdf } from '../api/appointments'
 import { loadDraft, syncDraft } from '../lib/bonDraft'
 import { bonPdfBlob, downloadBlob, printBlob } from '../lib/bonPdf'
 import { getAppSettings, companyLogoUrl } from '../api/appSettings'
@@ -176,8 +177,26 @@ function formationAsVisit(f) {
   }
 }
 
-/* Source du bon : une intervention, ou une formation (qui n'a pas de page à
-   elle et emprunte donc celle-ci). */
+/**
+ * Un rendez-vous « autre » du planning lu comme une visite. Rien ne dit
+ * d'avance ce qui y a été fait : `free` fait porter au bon des lignes libres
+ * (quantité + libellé) au lieu des natures et des appareils.
+ */
+function appointmentAsVisit(a) {
+  return {
+    _id:            a._id,
+    kind:           'autre',
+    free:           true,
+    objet:          a.title,
+    clientName:     a.clientName || a.client?.name,
+    scheduledDate:  a.start,
+    technicienName: (a.assignedTo || []).map(u => u.fullName || u.username).filter(Boolean).join(', '),
+    bon:            a.bon,
+  }
+}
+
+/* Source du bon : une intervention, une formation ou un rendez-vous « autre »
+   (qui n'ont pas de page à eux et empruntent donc celle-ci). */
 const SOURCES = {
   intervention: {
     load: getIntervention, save: saveBon, archive: uploadBonPdf,
@@ -188,6 +207,12 @@ const SOURCES = {
     save: saveFormationBon,
     archive: uploadFormationBonPdf,
     notFound: 'Formation introuvable.',
+  },
+  appointment:  {
+    load: id => getAppointmentBon(id).then(appointmentAsVisit),
+    save: saveAppointmentBon,
+    archive: uploadAppointmentBonPdf,
+    notFound: 'Rendez-vous introuvable.',
   },
 }
 
@@ -323,7 +348,7 @@ export default function InterventionBonPage({ source = 'intervention' }) {
   if (error) return <div style={{ padding: 40, fontFamily: 'sans-serif' }}>{src.notFound}</div>
   if (!iv || !bon) return <div style={{ padding: 40, fontFamily: 'sans-serif' }}>Chargement…</div>
 
-  const lines = bonLines(iv, bon.natures, bon.custom, bon.removed)
+  const lines = iv.free ? freeBonLines(bon.lignes) : bonLines(iv, bon.natures, bon.custom, bon.removed)
 
   return (
     <div className="bi-wrap">
@@ -338,7 +363,9 @@ export default function InterventionBonPage({ source = 'intervention' }) {
           </div>
         )}
         <BonTitleReminder iv={iv} />
-        <BonFields value={bon} onChange={setBon} lines={lines} />
+        {iv.free
+          ? <FreeBonFields value={bon} onChange={setBon} />
+          : <BonFields value={bon} onChange={setBon} lines={lines} />}
 
         <div className="bi-bar-actions">
           <button className={`btn ${dirty ? 'btn--primary' : 'btn--ghost'}`} onClick={save} disabled={saving}
@@ -362,6 +389,18 @@ export default function InterventionBonPage({ source = 'intervention' }) {
 
 /** Réglages du bon tels qu'enregistrés, ou proposés pour une visite neuve. */
 export function initialBon(iv) {
+  if (iv.free) {
+    const saved = iv.bon?.lignes || []
+    return {
+      ref:    iv.bon?.reference || '',
+      bc:     iv.bon?.bonCommande || '',
+      signer: iv.bon?.signataire || '',
+      // Bon neuf : une ligne reprenant le titre du rendez-vous, à retoucher.
+      lignes: saved.length
+        ? saved.map(l => ({ qty: String(l.qty ?? 1), label: l.label || '' }))
+        : [{ qty: '1', label: iv.objet || '' }],
+    }
+  }
   const saved = savedNatures(iv.bon)
   return {
     ref:     iv.bon?.reference || '',
@@ -381,6 +420,14 @@ export function initialBon(iv) {
  * de ce dernier.
  */
 export function bonPayload(bon, lines) {
+  if (bon.lignes) {
+    return {
+      reference: bon.ref, bonCommande: bon.bc, signataire: bon.signer,
+      lignes: bon.lignes
+        .filter(l => l.label.trim())
+        .map(l => ({ qty: qtyOf(l.qty), label: l.label.trim() })),
+    }
+  }
   const autoOf = Object.fromEntries(lines.map(l => [l.key, l.auto]))
   const designations = Object.fromEntries(Object.entries(bon.custom || {})
     .filter(([k, v]) => autoOf[k] !== undefined && v.trim() && v.trim() !== autoOf[k]))
@@ -388,6 +435,81 @@ export function bonPayload(bon, lines) {
     reference: bon.ref, bonCommande: bon.bc, nature: bon.natures,
     signataire: bon.signer, designations, retirees: bon.removed || [],
   }
+}
+
+/* Quantité saisie : vide ou illisible vaut 1, la virgule française est admise. */
+function qtyOf(v) {
+  const n = Number(String(v ?? '').replace(',', '.').trim())
+  return String(v ?? '').trim() && Number.isFinite(n) && n >= 0 ? n : 1
+}
+
+/** Lignes imprimées d'un bon libre : celles qui ont un libellé. */
+export function freeBonLines(lignes = []) {
+  return lignes
+    .map((l, i) => ({ key: `l${i}`, text: l.label.trim(), qty: qtyOf(l.qty), free: true }))
+    .filter(l => l.text)
+}
+
+/**
+ * Réglages d'un bon libre (rendez-vous « autre ») : référence, BC, signataire,
+ * puis autant de lignes « quantité + libellé » qu'il en faut.
+ */
+export function FreeBonFields({ value, onChange }) {
+  const set = (k, v) => onChange(cur => ({ ...cur, [k]: v }))
+  const setLine = (i, k, v) => onChange(cur => ({
+    ...cur, lignes: cur.lignes.map((l, j) => (j === i ? { ...l, [k]: v } : l)),
+  }))
+  const addLine = () => onChange(cur => ({ ...cur, lignes: [...cur.lignes, { qty: '1', label: '' }] }))
+  const removeLine = i => onChange(cur => ({ ...cur, lignes: cur.lignes.filter((_, j) => j !== i) }))
+
+  return (
+    <>
+      <div className="bi-bar-group bi-bar-group--sm">
+        <label className="bi-bar-label">Référence</label>
+        <input className="form-input form-input--plain" value={value.ref}
+          onChange={e => set('ref', e.target.value)} placeholder="352/2025" />
+      </div>
+
+      <div className="bi-bar-group bi-bar-group--sm">
+        <label className="bi-bar-label">BC</label>
+        <input className="form-input form-input--plain" value={value.bc}
+          onChange={e => set('bc', e.target.value)} placeholder="N° bon de commande" />
+      </div>
+
+      <div className="bi-bar-group">
+        <label className="bi-bar-label">Nom du signataire</label>
+        <input className="form-input form-input--plain" value={value.signer}
+          onChange={e => set('signer', e.target.value)}
+          placeholder="Responsable du site" />
+      </div>
+
+      <div className="bi-bar-group bi-bar-group--full">
+        <span className="bi-bar-label">Lignes du bon</span>
+        <div className="bi-desi-edit">
+          {value.lignes.map((l, i) => (
+            <div key={i} className="bi-desi-edit-row">
+              <input className="form-input form-input--plain bi-free-qty" inputMode="decimal"
+                value={l.qty} onChange={e => setLine(i, 'qty', e.target.value)}
+                placeholder="Qté" aria-label="Quantité" />
+              <textarea className="form-input form-input--plain" rows={2}
+                value={l.label} onChange={e => setLine(i, 'label', e.target.value)}
+                placeholder="Libellé" aria-label="Libellé" />
+              <button type="button" className="btn btn--ghost btn--sm"
+                title={value.lignes.length > 1 ? 'Retirer cette ligne' : 'Le bon doit garder au moins une ligne'}
+                disabled={value.lignes.length <= 1} onClick={() => removeLine(i)}>
+                <X size={13} />
+              </button>
+            </div>
+          ))}
+          <div>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={addLine}>
+              <Plus size={13} /> Ajouter une ligne
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  )
 }
 
 /**
@@ -578,17 +700,20 @@ export function BonDocument({ iv, company, reference, bc, signer, lines }) {
         <tbody>
           {lines.filter(l => !l.off).map(l => (
             <tr key={l.key}>
-              <td className="bi-col-qty">1</td>
+              <td className="bi-col-qty">{l.qty ?? 1}</td>
               <td>
                 <div className="bi-desi">{l.text}</div>
                 {/* Modèle et n° de série toujours imprimés, même si la
                     désignation a été retouchée. Un n° inconnu laisse une
-                    ligne à compléter à la main sur place. */}
-                <div className="bi-desi-sn">
-                  Modèle : {l.model}
-                  <span className="bi-desi-sep">·</span>
-                  N° de série : {l.serial || <span className="bi-desi-blank" />}
-                </div>
+                    ligne à compléter à la main sur place. Une ligne libre
+                    (rendez-vous « autre ») ne vise pas d'appareil. */}
+                {!l.free && (
+                  <div className="bi-desi-sn">
+                    Modèle : {l.model}
+                    <span className="bi-desi-sep">·</span>
+                    N° de série : {l.serial || <span className="bi-desi-blank" />}
+                  </div>
+                )}
               </td>
             </tr>
           ))}

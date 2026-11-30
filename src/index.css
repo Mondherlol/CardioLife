@@ -20907,6 +20907,7 @@ a.fm-doc-name:hover { color: var(--orange-600); text-decoration: underline; }
 .bi-desi-edit { display: flex; flex-direction: column; gap: 6px; }
 .bi-desi-edit-row { display: flex; gap: 6px; align-items: flex-start; }
 .bi-desi-edit-row textarea { flex: 1; resize: vertical; min-height: 38px; }
+.bi-free-qty { width: 70px; flex: none; text-align: center; }
 /* Ligne retirée : gardée à l'écran pour être rétablie, absente du bon. */
 .bi-desi-edit-row--off { align-items: center; padding: 6px 10px; border: 1px dashed #d1d5db; border-radius: 10px; }
 .bi-desi-off-text { flex: 1; color: #9ca3af; text-decoration: line-through; font-size: 13px; }

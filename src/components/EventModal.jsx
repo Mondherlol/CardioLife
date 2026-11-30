@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { toast } from 'react-toastify'
 import {
   Calendar, X, AlertTriangle, Trash2, Upload,
-  CheckCircle2, Circle, History, User, Clock,
+  CheckCircle2, Circle, History, User, Clock, ClipboardList,
 } from 'lucide-react'
 import { createAppointment, updateAppointment, deleteAppointment } from '../api/appointments'
 import {
@@ -610,6 +610,13 @@ export default function EventModal({
             {isEdit && (
               <button type="button" className="btn btn--danger-ghost" onClick={handleDelete}>
                 <Trash2 size={14} /> Supprimer
+              </button>
+            )}
+            {/* Rendez-vous « autre » enregistré : son bon (lignes libres) s'ouvre d'ici. */}
+            {isEdit && entityKind === 'appointment' && raw.type === 'autre' && (
+              <button type="button" className="btn btn--ghost"
+                onClick={() => window.open(`/rendez-vous/${raw._id}/bon`, '_blank')}>
+                <ClipboardList size={14} /> Bon d'intervention
               </button>
             )}
             <div style={{ flex: 1 }} />

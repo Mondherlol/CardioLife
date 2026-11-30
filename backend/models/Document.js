@@ -25,6 +25,8 @@ const documentSchema = new mongoose.Schema({
   intervention: { type: mongoose.Schema.Types.ObjectId, ref: 'Intervention' },
   // Bon d'intervention d'une formation.
   formation:    { type: mongoose.Schema.Types.ObjectId, ref: 'Formation' },
+  // Bon d'intervention d'un rendez-vous « autre » du planning.
+  appointment:  { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
   // 'rapport' | 'bon' : documents rangés automatiquement pour une visite.
   docKind:      { type: String },
   // …et de quel site : la fiche du site affiche ses rapports sans les déplacer.

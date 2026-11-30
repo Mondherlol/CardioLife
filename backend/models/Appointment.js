@@ -14,6 +14,24 @@ const appointmentSchema = new mongoose.Schema({
   installation: { type: mongoose.Schema.Types.ObjectId },
   assignedTo:   [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   createdBy:    { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  /* Bon d'intervention d'un rendez-vous « autre » : rien ne dit d'avance ce qui
+     a été fait, les lignes (quantité + libellé) se saisissent librement. */
+  bon: {
+    reference:   { type: String, trim: true },
+    bonCommande: { type: String, trim: true },
+    signataire:  { type: String, trim: true },
+    signedAt:    Date,
+    lignes:      {
+      type: [{
+        _id:   false,
+        qty:   { type: Number, min: 0 },
+        label: { type: String, trim: true },
+      }],
+      default: undefined,
+    },
+  },
+  // Bon rangé dans les documents du client (dernière version).
+  bonDocument:  { type: mongoose.Schema.Types.ObjectId, ref: 'Document' },
 }, { timestamps: true })
 
 appointmentSchema.index({ start: 1 })

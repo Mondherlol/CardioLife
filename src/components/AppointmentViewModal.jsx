@@ -1,4 +1,4 @@
-import { X, Calendar, Clock, User, Users, Building2, StickyNote, Eye } from 'lucide-react'
+import { X, Calendar, Clock, User, Users, Building2, StickyNote, Eye, ClipboardList } from 'lucide-react'
 import { TYPE_MAP, STATUS_MAP } from '../lib/appointmentConstants'
 
 /**
@@ -88,6 +88,13 @@ export default function AppointmentViewModal({ appointment, onClose }) {
           </p>
 
           <div className="modal-footer">
+            {/* Le technicien remplit et fait signer le bon d'un rendez-vous « autre ». */}
+            {a.type === 'autre' && a._id && (
+              <button className="btn btn--ghost"
+                onClick={() => window.open(`/rendez-vous/${a._id}/bon`, '_blank')}>
+                <ClipboardList size={14} /> Bon d'intervention
+              </button>
+            )}
             <button className="btn btn--primary" onClick={onClose}>Fermer</button>
           </div>
         </div>

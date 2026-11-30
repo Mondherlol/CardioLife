@@ -130,13 +130,16 @@ async function archiveRapport(intervention, buffer, userId) {
 }
 
 /**
- * Bon d'intervention (intervention ou formation), dans « Bons d'intervention ».
+ * Bon d'intervention (intervention, formation ou rendez-vous), dans « Bons d'intervention ».
  * Chaque nouvel enregistrement ou impression du bon remplace le fichier rangé :
  * le dossier du client garde la dernière version, celle remise au client.
  */
 async function archiveBon(target, source, buffer, userId) {
-  const isFormation = source === 'formation'
-  const date = isFormation ? target.date : (target.completedDate || target.scheduledDate)
+  const isFormation   = source === 'formation'
+  const isAppointment = source === 'appointment'
+  const date = isFormation ? target.date
+    : isAppointment ? target.start
+    : (target.completedDate || target.scheduledDate)
   const ref  = target.bon?.reference
   return archivePdf({
     clientId:   target.client?._id || target.client,
@@ -145,14 +148,16 @@ async function archiveBon(target, source, buffer, userId) {
     baseName:   cleanName([
       dayOf(date),
       `Bon d'intervention${ref ? ` n° ${ref}` : ''}${isFormation ? ' (formation)' : ''}`,
-      target.site?.name || target.siteName,
+      isAppointment ? target.title : (target.site?.name || target.siteName),
     ]),
     buffer,
     existingId: target.bonDocument,
     links: {
       docKind: 'bon',
       site:    target.site?._id || target.site || undefined,
-      ...(isFormation ? { formation: target._id } : { intervention: target._id }),
+      ...(isFormation ? { formation: target._id }
+        : isAppointment ? { appointment: target._id }
+        : { intervention: target._id }),
     },
     userId,
   })
