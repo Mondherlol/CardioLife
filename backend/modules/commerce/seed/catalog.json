@@ -1,0 +1,1077 @@
+{
+  "source": "cardiolife.tn (WooCommerce) + convix",
+  "categories": [
+    {
+      "slug": "defibrillateurs",
+      "name": {
+        "fr": "Défibrillateurs",
+        "en": "Defibrillators"
+      },
+      "description": {
+        "fr": "DAE automatiques et semi-automatiques",
+        "en": "Fully automatic and semi-automatic AEDs"
+      },
+      "order": 0
+    },
+    {
+      "slug": "formation",
+      "name": {
+        "fr": "Matériel de formation",
+        "en": "Training equipment"
+      },
+      "description": {
+        "fr": "Défibrillateurs de formation et mannequins",
+        "en": "Training defibrillators and manikins"
+      },
+      "order": 1
+    },
+    {
+      "slug": "electrodes-batteries",
+      "name": {
+        "fr": "Électrodes et batteries",
+        "en": "Electrodes & batteries"
+      },
+      "description": {
+        "fr": "Consommables d’origine constructeur",
+        "en": "Genuine manufacturer consumables"
+      },
+      "order": 2
+    },
+    {
+      "slug": "armoires-supports",
+      "name": {
+        "fr": "Armoires et supports",
+        "en": "Cabinets & mounts"
+      },
+      "description": {
+        "fr": "Protection et accessibilité du DAE",
+        "en": "Protect your AED and keep it accessible"
+      },
+      "order": 3
+    },
+    {
+      "slug": "sacoches-kits",
+      "name": {
+        "fr": "Sacoches et kits",
+        "en": "Bags & kits"
+      },
+      "description": {
+        "fr": "Transport et premiers secours",
+        "en": "Carrying cases and first aid"
+      },
+      "order": 4
+    },
+    {
+      "slug": "signaletique",
+      "name": {
+        "fr": "Signalétique",
+        "en": "Signage"
+      },
+      "description": {
+        "fr": "Repérage conforme de vos DAE",
+        "en": "Compliant AED location signs"
+      },
+      "order": 5
+    }
+  ],
+  "products": [
+    {
+      "slug": "powerheart-g5-auto",
+      "category": "defibrillateurs",
+      "brand": "Cardiac Science",
+      "mode": "automatique",
+      "badge": "popular",
+      "name": {
+        "fr": "Powerheart G5",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Évaluation de la RCP en temps réel et énergie variable élevée.",
+        "en": "Real-time CPR assessment and high variable energy."
+      },
+      "description": {
+        "fr": "1. Défibrillateur **adapté au grand public**, très facile d’utilisation.\n\n- L’appareil **guide** l’utilisateur tout au long de la Réanimation Cardio-Pulmonaire (RCP), pour le massage cardiaque et le bouche-à-bouche.\n- Assistance au massage cardiaque personnalisée grâce au **capteur RCP** qui contrôle la fréquence et la profondeur du massage cardiaque.\n- Des **instructions vocales** et un **métronome** aident le sauveteur, novice ou secouriste, à placer les électrodes. L’écran de texte apporte une aide supplémentaire dans un environnement parfois bruyant.\n- Appareil bilingue, simple bouton pour changer de langue : Français / Anglais. En version entièrement automatique (DEA) ou semi-automatique (DSA) en fonction des utilisateurs : pour la version **entièrement automatique**, le choc électrique est délivré automatiquement par l’appareil, aucun bouton choc à presser ; pour la version **semi-automatique**, le bouton se met à clignoter lorsque le choc est recommandé.\n- Quelle que soit la version choisie, le défibrillateur détermine lui-même quand délivrer (ou ne pas délivrer) le choc.\n- Assure la **surveillance** du rythme du patient en **continu**, même pendant la RCP.\n- Adapte l’énergie délivrée en fonction du patient tout en proposant une fréquence de chocs élevée. Traitement adapté à la corpulence de chaque patient grâce à une **énergie variable croissante**, allant de 150 à 354 joules.\n- Seuil de détection d’asystolie très bas (de 80 µv) car un défibrillateur ne doit pas délivrer de choc sur un cœur arrêté.\n- Indice de protection élevé IP 55 : défibrillateur adapté à tout environnement, même poussiéreux et humide (piscine, complexe sportif, aéroport, centre commercial, etc.).\n\n2. Fiable à tout moment.\n\n- Technologie Rescue Ready® : **autotests** journaliers, hebdomadaires et mensuels du bon fonctionnement de l’appareil et des électrodes (préconnectées et non polarisées).\n- Batterie au lithium dotée de la technologie Intellisense : batterie de qualité et de grande capacité, capable de résister aux autotests quotidiens et de garantir l’énergie nécessaire le jour J.\n- Garantie : 8 ans (un enregistrement de l’appareil sur le site Zoll® est nécessaire pour bénéficier de la garantie).",
+        "en": ""
+      },
+      "images": [
+        "powerheart-g5-auto.webp",
+        "powerheart-g5-auto-2.jpg"
+      ],
+      "order": 0,
+      "legacy": {
+        "wooId": 8861,
+        "slug": "powerheart-g5-automatique",
+        "url": "https://cardiolife.tn/product/powerheart-g5-automatique/"
+      }
+    },
+    {
+      "slug": "zoll-aed-plus-auto",
+      "category": "defibrillateurs",
+      "brand": "ZOLL",
+      "mode": "automatique",
+      "badge": "popular",
+      "name": {
+        "fr": "ZOLL AED Plus",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Real CPR Help® pour guider des compressions efficaces.",
+        "en": "Real CPR Help® to guide effective compressions."
+      },
+      "description": {
+        "fr": "**Mesure de la qualité des compressions thoraciques à l’aide de la fonction Real CPR Help :** La force nécessaire pour compresser la cage thoracique pendant la RCP varie selon la taille et la corpulence du patient. La mesure standard de la qualité de la compression thoracique n’est toutefois pas la force mais l’amplitude. La technologie Real CPR Help® intégrée dans les électrodes CPR-D-padz® de ZOLL associe un repère pour le positionnement des mains, un métronome accéléromètre, et un algorithme qui permet de mesurer la profondeur du massage cardiaque.\n\n## Une électrode adulte universelle\n\nL’électrode monobloc de ZOLL tient compte des différentes morphologies de l’adulte. Selon les différentes anatomies, les électrodes CPR-D-padz répondent aux caractéristiques thoraciques anthropométriques de 99 % de la population. Si nécessaire, l’électrode inférieure (côté apex) peut être séparée et ajustée pour s’adapter au aux corpulences spécifiques.\n\n## Positionnement simplifié\n\nL’application de deux électrodes séparées sur la peau du patient peut être source de confusion pour un secouriste. Les modèles CPR-D-padz de ZOLL simplifient cette étape en indiquant le positionnement par des repères rouges au centre de la ligne imaginaire entre les deux aréoles du patient. En suivant ces repères, le placement des mains et des électrodes est optimisé pour effectuer un massage cardiaque efficace et une défibrillation optimale.\n\n## Durée de vie de 5 ans\n\nLors de la défibrillation, toutes les électrodes des DAE transmettent un courant électrique au patient par le biais d’un métal. Afin de protéger la peau, ce métal est recouvert d’un gel imprégné de sels infiltrés. Au fil du temps, le sel contenu dans le gel peut entrainer la corrosion du métal et finit par nuire au fonctionnement de l’électrode. La nouvelle conception de l’électrode ZOLL comprend un élément spécifique qui empêche toute corrosion significative pendant cinq ans, garantissant une durée de vie inégalée sur le marché",
+        "en": ""
+      },
+      "images": [
+        "zoll-aed-plus-auto.webp",
+        "zoll-aed-plus-auto-2.jpg"
+      ],
+      "order": 1,
+      "legacy": {
+        "wooId": 8862,
+        "slug": "zoll-aed-automatique",
+        "url": "https://cardiolife.tn/product/zoll-aed-automatique/"
+      }
+    },
+    {
+      "slug": "zoll-aed-3-auto",
+      "category": "defibrillateurs",
+      "brand": "ZOLL",
+      "mode": "automatique",
+      "badge": "new",
+      "name": {
+        "fr": "ZOLL AED 3",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Connecté, écran couleur et électrode unique adulte / enfant.",
+        "en": "Connected, colour screen and single adult / child electrode."
+      },
+      "description": {
+        "fr": "- Le défibrillateur Zoll AED3™ est un défibrillateur **adapté au grand public** : il dispose d’une **technologie d’assistance optimisée** permettant son utilisation auprès de secouristes novices.\n- Facile à utiliser, le défibrillateur Zoll est équipé d’un **système d’aide à la RCP** (Real CPR Help®) qui est traduit par la présence de différentes fonctionnalités :\n- – Les **illustrations** sur l’écran et les **indications sonores** indiquent clairement la marche à suivre et si le secouriste réalise de bonnes compressions.\n- – Une jauge à barre **indique la profondeur des compressions** en temps réel.\n- – Un compteur indique le **décompte de la durée du cycle de RCP** en cours.\n- Le défibrillateur AED3™ entièrement automatique délivre les chocs automatiquement après un décompte de **3 secondes** sans pression sur le bouton de choc (8 secondes après l’arrêt de la RCP, les 5 secondes sont ajoutées en raison de l’avertissement sonore indiquant de s’éloigner du patient).\n- Le défibrillateur AED3™ dispose également de **hautes technologies** : écran tactile haute résolution, connexion wifi, exportation de données d’évènements et importation de logiciels par USB, stockage de 2 évènements de sauvetage.\n- La connexion wifi permet notamment le fonctionnement du système PlusTrac™, permettant de **surveiller l’état de fonctionnement** du DAE. En cas de défaillance ou d’échec de l’autotest, le programme l’indique immédiatement.\n- Pour une **utilisation pédiatrique**, il suffit d’appuyer sur le bouton &quot;mode enfant&quot; sans nécessité de changer les électrodes.\n- Défibrillateur disponible en **version automatique (DEA) ou semi-automatique (DSA)**.\n- Garantie : 8 ans (un enregistrement de l’appareil sur le site Zoll® est nécessaire pour bénéficier de la garantie).\n- Le défibrillateur est livré avec une batterie et une paire d’électrodes.\n- Les Electrodes/patchs défibrillateur Zoll AED3™ sont utilisables sur **adultes et enfants** et possèdent une durée de vie de **5 ans**.",
+        "en": ""
+      },
+      "images": [
+        "zoll-aed-3-auto.webp",
+        "zoll-aed-3-auto-2.jpg"
+      ],
+      "order": 2,
+      "legacy": {
+        "wooId": 8864,
+        "slug": "zoll-aed-3-automatique",
+        "url": "https://cardiolife.tn/product/zoll-aed-3-automatique/"
+      }
+    },
+    {
+      "slug": "powerheart-g5-semi",
+      "category": "defibrillateurs",
+      "brand": "Cardiac Science",
+      "mode": "semi-automatique",
+      "badge": null,
+      "name": {
+        "fr": "Powerheart G5",
+        "en": ""
+      },
+      "summary": {
+        "fr": "La même technologie G5, choc déclenché par l’utilisateur.",
+        "en": "The same G5 technology, with a user-triggered shock."
+      },
+      "description": {
+        "fr": "## Caractéristiques du défibrillateur Powerheart AED G5\n\n- Défibrillateur adapté au grand public, très **facile d’utilisation**.\n- L’appareil **guide** l’utilisateur tout au long de la Réanimation Cardio-Pulmonaire (RCP), pour le massage cardiaque et le bouche-à-bouche.\n- Des instructions vocales et un métronome aident le sauveteur, novice ou secouriste, à placer les électrodes. L’écran de texte apporte une aide supplémentaire dans un environnement parfois bruyant.\n- Appareil bilingue, simple bouton pour changer de langue : Français / Anglais.\n- Technologie Rescue Ready® : autotests journaliers, hebdomadaires et mensuels du bon fonctionnement de l’appareil et des électrodes (préconnectées et non polarisées).\n- Batterie au lithium dotée de la technologie Intellisense : batterie de qualité et de grande capacité, capable de résister aux autotests quotidiens et de garantir l’énergie nécessaire le jour J.\n- Garantie : 8 ans (un enregistrement de l’appareil sur le site Zoll® est nécessaire pour bénéficier de la garantie).\n- Choisissez le défibrillateur **automatique** ou **semi-automatique** et le modèle **sans** ou **avec capteur RCP** qui propose une assistance au massage cardiaque\n\npersonnalisée grâce au capteur RCP qui contrôle la fréquence et la profondeur du massage cardiaque.",
+        "en": ""
+      },
+      "images": [
+        "powerheart-g5-semi.webp",
+        "powerheart-g5-semi-2.png",
+        "powerheart-g5-semi-3.png"
+      ],
+      "order": 3,
+      "legacy": {
+        "wooId": 8867,
+        "slug": "powerheart-g5-semi-auto",
+        "url": "https://cardiolife.tn/product/powerheart-g5-semi-auto/"
+      }
+    },
+    {
+      "slug": "zoll-aed-plus-semi",
+      "category": "defibrillateurs",
+      "brand": "ZOLL",
+      "mode": "semi-automatique",
+      "badge": null,
+      "name": {
+        "fr": "ZOLL AED Plus",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Robuste et économique, auto-tests hebdomadaires et mensuels.",
+        "en": "Rugged and cost-effective, with weekly and monthly self-tests."
+      },
+      "description": {
+        "fr": "## Performances\n\nLe DAE Zoll AED Plus a une capacité de choc jusqu’à 200 joules pour un adulte. Le seuil de détection d’asystolie de l’AED+ est de 100 μV (microvolt). Le choc est délivré en moins de 10 secondes.\n\n## Fiabilité et maintenance\n\nLe DAE effectue l’auto-test de façon quotidienne, hebdomadaire et mensuel, selon différents protocoles. Il vérifie tous les composants du défibrillateur. S’il détecte une anomalie quelconque, vous serez averti par le témoin de marche opérationnel qui sera affiché de couleur rouge et un signal sonore. Cet appareil est autonome, avec une maintenance simplifiée, qui consiste à contrôler régulièrement le voyant d’état opérationnel (virgule verte). En cas d’anomalie, l’indicateur passe du vert au rouge et émet un signal sonore ; dans ce cas, il suffit de nous appeler pour établir un diagnostic. Conformément aux recommandations du fabricant Zoll, la maintenance de ce DAE est simplifiée et peut être réalisée par l’utilisateur.\n\nLa durée de vie des piles est de 5 ans. La durée de vie des électrodes CPRD est de 5 ans. La période de garantie de ce DAE est de 7 ans. En cas de panne de votre DAE le retour en atelier est nécessaire pour une réparation avant restitution.\n\n## RAPPEL\n\n– Selon les recommandations de l’Agence Nationale de Sécurité du Médicament (**ANSM**), vous devez désigner une personne **responsable du DAE**, ce référent, au sein de votre structure, **devra vérifier le DAE mensuellement**.\n\n– Vérification de la présence et de l’intégrité de l’appareil. – Vérification de la présence du voyant d’état opérationnel indiquant la réussite de l’auto-test autonome. – Vérification de la présence des électrodes et de la pile ainsi que de leurs dates de péremption ou de remplacement… – Pour simplifier ces vérifications, nous avons développé l’application **DAE Vérif**. solution de maintenance gratuite et autonome, conforme aux préconisations des fabricants et aux recommandations de l’ANSM",
+        "en": ""
+      },
+      "images": [
+        "zoll-aed-plus-semi.webp",
+        "zoll-aed-plus-semi-2.jpg",
+        "zoll-aed-plus-semi-3.jpg"
+      ],
+      "order": 4,
+      "legacy": {
+        "wooId": 8869,
+        "slug": "zoll-aed-semi-auto",
+        "url": "https://cardiolife.tn/product/zoll-aed-semi-auto/"
+      }
+    },
+    {
+      "slug": "zoll-aed-3-semi",
+      "category": "defibrillateurs",
+      "brand": "ZOLL",
+      "mode": "semi-automatique",
+      "badge": null,
+      "name": {
+        "fr": "ZOLL AED 3",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Jauge de profondeur des compressions en temps réel.",
+        "en": "Real-time compression depth gauge."
+      },
+      "description": {
+        "fr": "## Présentation du produit\n\nLe DAE Zoll AED 3 est commercialisé depuis 2018. Un écran vidéo couleur présente en temps réel des séquences animées afin d’assister l’utilisateur à la mise en place des électrodes et à la réalisation du massage cardiaque. Le DAE vous délivre également des messages audio. Appareil robuste, il possède des électrodes mixtes adultes / enfants avec capteur RCP permettant au DAE de vous délivrer des indications sur l’efficacité du massage cardiaque. La sauvegarde des données est interne, la récupération se fait via le port USB. Conforme à la norme CE et au décret de 2018, ce DAE est utilisable par tous, même sans formation.\n\n## Performances\n\nLe DAE Zoll AED 3 a une capacité de choc jusqu’à 200 joules pour un adulte. Le seuil de détection d’asystolie de l’AED 3 est de 100 μV (microvolt). Le choc est délivré en moins de 25 secondes.\n\n## Fiabilité et maintenance\n\nLe DAE effectue l’auto-test de façon hebdomadaire. Il vérifie tous les composants du défibrillateur. S’il détecte une anomalie quelconque, vous serez averti par le témoin de marche opérationnel qui sera affiché de couleur rouge et un signal sonore. Cet appareil est autonome, avec une maintenance simplifiée, qui consiste à contrôler régulièrement le voyant d’état opérationnel (virgule verte). En cas d’anomalie, l’indicateur passe du vert au rouge et émet un signal sonore, il suffit de nous appeler pour établir un diagnostic. Conformément aux recommandations du fabricant Zoll, la maintenance de ce DAE est simplifiée et peut être réalisée par l’utilisateur. La durée de vie de la pile est de 5 ans. La durée de vie des électrodes mixtes CPRD est de 5 ans. La période de garantie de ce DAE est de 8 ans. En cas de panne de votre DAE le retour en atelier est nécessaire pour une réparation avant restitution.\n\n## RAPPEL\n\nSelon les recommandations de l’Agence Nationale de Sécurité du Médicament (**ANSM**), vous devez désigner une personne **responsable du DAE**, ce référent, au sein de votre structure, devra vérifier le **DAE mensuellement**.\n\n– Vérification de la présence et de l’intégrité de l’appareil. – Vérification de la présence du voyant d’état opérationnel indiquant la réussite de l’auto-test autonome. – Vérification de la présence des électrodes et de la pile ainsi que de leurs dates de péremption ou de remplacement… Pour simplifier ces vérifications, nous avons développé l’application DAE Verif solution de maintenance gratuite et autonome, conforme aux préconisations des fabricants et aux recommandations de l’ANSM.",
+        "en": ""
+      },
+      "images": [
+        "zoll-aed-3-semi.webp",
+        "zoll-aed-3-semi-2.jpg",
+        "zoll-aed-3-semi-3.jpg"
+      ],
+      "order": 5,
+      "legacy": {
+        "wooId": 8870,
+        "slug": "zoll-aed-3-semi-auto",
+        "url": "https://cardiolife.tn/product/zoll-aed-3-semi-auto/"
+      }
+    },
+    {
+      "slug": "zoll-m2",
+      "category": "defibrillateurs",
+      "brand": "ZOLL",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "ZOLL M2 « 150 A »",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Moniteur-défibrillateur compact pour les professionnels de santé.",
+        "en": "Compact monitor-defibrillator for healthcare professionals."
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "images": [
+        "zoll-m2.webp"
+      ],
+      "order": 6,
+      "legacy": {
+        "wooId": 8868,
+        "slug": "m2-zoll-150-a",
+        "url": "https://cardiolife.tn/product/m2-zoll-150-a/"
+      }
+    },
+    {
+      "slug": "trainer-zoll-aed-plus-auto",
+      "category": "formation",
+      "brand": "ZOLL",
+      "mode": "automatique",
+      "badge": null,
+      "name": {
+        "fr": "ZOLL AED Plus Trainer",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Simule fidèlement le ZOLL AED Plus pour vos sessions de formation.",
+        "en": "Faithfully simulates the ZOLL AED Plus for your training sessions."
+      },
+      "description": {
+        "fr": "Ce défibrillateur de formation, le DAE Plus Il ne possède pas un vrai écran LCD mais une image affichant des instructions telles que « pousser plus fortement ». Par contre, il affiche le nombre de chocs puis une barre indiquant le temps écoulé depuis l’activation du DAE.\n\nGrâce à sa télécommande sans fil, plusieurs apprentis peuvent l’utiliser en même temps.\n\nMême si il ne possède pas un adaptateur AC, les 4 piles D-cell permettent une utilisation d’environ 100 heures de pratique.\n\nLe formateur peut lui-même déterminer le nombre d’instructions qu’il souhaite donner telles que « pousser plus fortement » ou « massage cardiaque correct ». L’ancien défibrillateur ne donnait cette possibilité que 2 fois par période de 2 minutes de massage cardiaque.\n\nEn revanche, les électrodes sont identiques au modèle précédent.\n\nIl n’est pas possible de commander uniquement les piles 4 D-cell, mais elles sont disponibles dans le commerce.\n\nCe défibrillateur de formation est livré avec :\n\n- Une télécommande sans fil\n- Un jeu d’électrodes de formation CPR-D padz AED plus trainer\n- Un lot de gels réutilisables pour électrodes CPR-D padz AED plus trainer\n- 4 piles LR20 utilisables pendant plus de 100 heures de formation\n- 2 piles AA pour le dispositif de commande à distance\n- Le guide d’utilisateur",
+        "en": ""
+      },
+      "images": [
+        "trainer-zoll-aed-plus-auto.webp",
+        "trainer-zoll-aed-plus-auto-2.jpg"
+      ],
+      "order": 7,
+      "legacy": {
+        "wooId": 8886,
+        "slug": "zoll-aed-automatique-2",
+        "url": "https://cardiolife.tn/product/zoll-aed-automatique-2/"
+      }
+    },
+    {
+      "slug": "trainer-powerheart-g5",
+      "category": "formation",
+      "brand": "Cardiac Science",
+      "mode": "automatique",
+      "badge": null,
+      "name": {
+        "fr": "Powerheart G5 Trainer",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Dispositif de formation avec télécommande de scénarios.",
+        "en": "Training device with a scenario remote control."
+      },
+      "description": {
+        "fr": "Le dispositif de formation Powerheart G5 AED Trainer est conçu pour reproduire fidèlement le Fonctionnement du Powerheart G5 AED pour des formations efficaces et réalistes. Ce dispositif offre aux élèves l’occasion de positionner les électrodes de défibrillation, d’utiliser le DAE et de réaliser une RPC sur un mannequin.\n\nLes indications vocales claires et instructives et le métronome guident l’utilisateur lors du scénario de sauvetage. Les électrodes de formation réutilisables permettent aux formateurs de proposer des entraînements d’intervention sur adultes et sur enfants. (Le dispositif de formation n’administre pas de défibrillation ; il sert uniquement dans le cadre de la formation).\n\nGrâce au dispositif de formation Powerheart G5 AED Trainer, l’instructeur peut :\n\n- Choisir parmi trois scénarios de sauvetage pré-programmés.\n- Simuler des situations de sauvetage avec et sans administration de chocs.\n- Utiliser l’appareil de RCP pour évaluer les performances vis-à-vis des directives relatives à la réanimation émises en 2010.\n- Former les utilisateurs à la RCP à l’aide d’un métronome.\n- Utiliser une télécommande pour modifier les conditions de sauvetage en cours de séance.\n- Mettre le dispositif de formation en pause en cours de scénario afin de souligner un point important et reprendre au même point de la simulation.\n- Montrer le fonctionnement du DAE automatisé et semi-automatisé.\n\nLe dispositif de formation Powerheart G5 AED Trainer est alimenté par trois piles R14 (dispositif de formation) et deux piles AAA (télécommande).",
+        "en": ""
+      },
+      "images": [
+        "trainer-powerheart-g5.webp",
+        "trainer-powerheart-g5-2.jpg"
+      ],
+      "order": 8,
+      "legacy": {
+        "wooId": 8879,
+        "slug": "powerheart-g5-2",
+        "url": "https://cardiolife.tn/product/powerheart-g5-2/"
+      }
+    },
+    {
+      "slug": "trainer-zoll-aed-3-auto",
+      "category": "formation",
+      "brand": "ZOLL",
+      "mode": "automatique",
+      "badge": null,
+      "name": {
+        "fr": "ZOLL AED 3 Trainer",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Reproduit l’interface et les messages vocaux du ZOLL AED 3.",
+        "en": "Reproduces the interface and voice prompts of the ZOLL AED 3."
+      },
+      "description": {
+        "fr": "Le ZOLL AED 3 Trainer est conçu pour reproduire fidèlement la manipulation d’un DAE clinique, offrant ainsi aux apprenants une expérience de sauvetage plus réaliste.\n\nLe ZOLL AED 3 Trainer comprend :\n\n- Un écran LCD affichant des images de secours en couleurs fidèles à celles d’un appareil ZOLL AED 3 clinique\n- Des capteurs de contact situés dans les électrodes de formation qui détectent le contact de ces dernières avec le mannequin, éliminant ainsi le besoin d’utiliser une télécommande pour les simulations de sauvetage\n- Un bouton de pause situé sur l’appareil et permettant au formateur d’interrompre le scénario de formation\n- Des consommables durables\n- Des mises à jour du logiciel et une configuration linguistique simples réalisées via USB.\n\nConfiguration simple : Tous les paramètres et les scénarios de formation sont configurés directement sur l’appareil.\n\nLes options configurables comprennent :\n\n- Scénarios de formation\n- Mode de fonctionnement (semi-automatique ou entièrement automatique)\n- Instructions pour les sauveteurs non professionnels\n- Instructions de vérification de la respiration\n- Volume sonore des instructions vocales\n- Langue (varie selon les références de pièces commandées)\n\nConforme aux recommandations 2015 de l’AHA et de l’ERC.\n\nCe nouveau défibrillateur de formation est livré avec :\n\n- 4 piles type D utilisables pendant plus de 16 heures de formation\n- 1 paire d’électrodes de formation CPR-Uni-Padz\n- 1 manuel d’utilisation",
+        "en": ""
+      },
+      "images": [
+        "trainer-zoll-aed-3-auto.webp",
+        "trainer-zoll-aed-3-auto-2.png"
+      ],
+      "order": 9,
+      "legacy": {
+        "wooId": 8891,
+        "slug": "zoll-aed-3-automatique-2",
+        "url": "https://cardiolife.tn/product/zoll-aed-3-automatique-2/"
+      }
+    },
+    {
+      "slug": "trainer-zoll-aed-3-semi",
+      "category": "formation",
+      "brand": "ZOLL",
+      "mode": "semi-automatique",
+      "badge": null,
+      "name": {
+        "fr": "ZOLL AED 3 Trainer",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Version semi-automatique pour s’entraîner au déclenchement du choc.",
+        "en": "Semi-automatic version to practise triggering the shock."
+      },
+      "description": {
+        "fr": "Ce défibrillateur de formation, le DAE Plus Il ne possède pas un vrai écran LCD mais une image affichant des instructions telles que « pousser plus fortement ». Par contre, il affiche le nombre de chocs puis une barre indiquant le temps écoulé depuis l’activation du DAE.\n\nGrâce à sa télécommande sans fil, plusieurs apprentis peuvent l’utiliser en même temps.\n\nMême si il ne possède pas un adaptateur AC, les 4 piles D-cell permettent une utilisation d’environ 100 heures de pratique.\n\nLe formateur peut lui-même déterminer le nombre d’instructions qu’il souhaite donner telles que « pousser plus fortement » ou « massage cardiaque correct ». L’ancien défibrillateur ne donnait cette possibilité que 2 fois par période de 2 minutes de massage cardiaque.\n\nEn revanche, les électrodes sont identiques au modèle précédent.\n\nIl n’est pas possible de commander uniquement les piles 4 D-cell, mais elles sont disponibles dans le commerce.\n\nCe défibrillateur de formation est livré avec :\n\n- Une télécommande sans fil\n- Un jeu d’électrodes de formation CPR-D padz AED plus trainer\n- Un lot de gels réutilisables pour électrodes CPR-D padz AED plus trainer\n- 4 piles LR20 utilisables pendant plus de 100 heures de formation\n- 2 piles AA pour le dispositif de commande à distance\n- Le guide d’utilisateur",
+        "en": ""
+      },
+      "images": [
+        "trainer-zoll-aed-3-semi.webp"
+      ],
+      "order": 10,
+      "legacy": {
+        "wooId": 8894,
+        "slug": "zoll-aed-3-semi-automatique",
+        "url": "https://cardiolife.tn/product/zoll-aed-3-semi-automatique/"
+      }
+    },
+    {
+      "slug": "trainer-powerheart-g3",
+      "category": "formation",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Powerheart G3 Trainer",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Dispositif de formation dédié à la gamme Powerheart G3.",
+        "en": "Training device dedicated to the Powerheart G3 range."
+      },
+      "description": {
+        "fr": "- DAE de formation respectant la configuration exacte du DEA ou DAE d’intervention (présentation extérieure et directives vocales).\n- Fourni avec 1 télécommande sans fil à infrarouge.\n- Electrodes de Formation : réutilisables\n- 4 scénarii pré-programmés.\n- Possibilité de pause et de 8 interventions d’urgence.\n- Assistance rythmique sonore à la respiration Cardio-Pulmonaire\n- Compatible avec les mannequins de Formation.\n- Volume de la directive vocale : réglable en intensité.\n- Garantie : 1 an (pièce et main d’œuvre).• Métronome intégré\n- DAE de formation de taille réelle\n- Possibilité de Configuration en Mode semi-automatique ou en mode automatique\n- Paramétrable en plusieurs langues\n- Volume des instructions vocales réglable en intensité\n\n## INTERACTIVITE\n\n- 4 simulations de scénarii de sauvetage préprogrammés.\n- Avancée des différentes étapes des scénarii à l’aide d’une télécommande sans fil, à infrarouge.\n- L’instructeur peut à tout moment interrompre le scénario pour commenter ou donner des instructions supplémentaires.\n- Le stagiaire entend les directives vocales telles quelles pourraient être lors d’une séquence d’intervention.\n\n## ECONOMIE\n\n- Electrodes de formation : réutilisables.\n- Compatible avec toute sorte de mannequins utilisés pour la Formation aux gestes de premiers secours et à la réanimation cardio pulmonaire\n- Alimentation par 2 piles alcalines type D (pour le DAE de formation) et 2 piles type AAA (pour la télécommande).\n- L’Appareil peut être très facilement configuré en mode Automatique ou Semi-automatique.\n- Des chocs de défibrillation sont simulés dans un but de formation.\n- Les DAE de formation CARDIAC SCIENCE ne génèrent ni ne délivrent aucun choc de défibrillation réel.\n\n## SECURITE\n\n- Les chocs de défibrillations sont simulés dans un but de formation.Les DAE de formation CARDIAC SCIENCE ne génèrent ni ne délivrent aucun choc de défibrillation réel.\n\n## DIMENSIONS\n\n- Hauteur :7 cm ;Largeur :21 cm ; longueur :29 cm.\n\n## SOUPLESSE D’UTILISATION\n\n- Avec le DAE de formation CARDIAC SCIENCE, l’instructeur à la possibilité de :\n- Changer les scénarii de sauvetage en fonction des besoins.\n- Diversifier les rythmes cardiaques en rythmes choquables ou non choquables.\n- Contrôler les capacités du stagiaire à faire face à une phase simulée de sauvetage.\n- Sélectionner une des multiples langues préprogrammées dans le DAE de Formation.\n- Apprendre à travailler dans les mêmes conditions que sur le Powerheart AED G3, Powerheart AED G3 Automatique, Powerheart AED G3 Pro.\n\n## LANGUES\n\n- Anglais ( G.B.), Français, Néerlandais, Allemand, Portugais. Autres configurations : disponibles sur demande.",
+        "en": ""
+      },
+      "images": [
+        "trainer-powerheart-g3.webp",
+        "trainer-powerheart-g3-2.jpg"
+      ],
+      "order": 11,
+      "legacy": {
+        "wooId": 8883,
+        "slug": "powerheart-g3",
+        "url": "https://cardiolife.tn/product/powerheart-g3/"
+      }
+    },
+    {
+      "slug": "mannequin-little-anne-qcpr",
+      "category": "formation",
+      "brand": "Laerdal",
+      "mode": null,
+      "badge": "new",
+      "name": {
+        "fr": "Little Anne QCPR",
+        "en": ""
+      },
+      "summary": {
+        "fr": "Mannequin connecté avec retour en temps réel sur la qualité de la RCP.",
+        "en": "Connected manikin with real-time feedback on CPR quality."
+      },
+      "description": {
+        "fr": "Le mannequin de secourisme Little Anne QCPR est conçu pour les formations à la réanimation cardio-pulmonaire (RCP). Son réalisme et ses repères anatomiques fiables permettent d’apprendre à réaliser Correctement le massage cardiaque et le bouche-à-bouche.\n\nLe mannequin RCP Little Anne QCPR dispose d’une technologie supplémentaire permettant au formateur et aux apprenants de suivre la performance des gestes pratiqués lors de la formation à l’aide de l’application Little Anne QCPR Instructor ou Little Anne QCPR Learner depuis un Ipad ou Iphone. L’application destinée au formateur est connectée aux mannequins : elle permet de monitorer Jusqu’à 6 apprenants simultanément.\n\n- Elle affiche une synthèse des performances au niveau de la profondeur et fréquence des compressions et au niveau de la qualité des ventilations administrées et détaille les points d’amélioration sur lesquels insister pour améliorer la qualité des gestes.\n- Cette technologie présente donc différents avantages : elle permet l’amélioration de l’efficacité de la formation, l’augmentation de la qualité de la RCP et l’accroissement de la motivation des élèves.\n- Le mannequin Little Anne QCPR est également compatible avec l’utilisation d’un boîtier SkillGuide (non inclus).\n- Afin d’éviter la transmission de bactéries entre les élèves lors de l’entraînement aux insufflations, utilisez les Voies respiratoires Little Anne jetables, et les Masques de visage.\n- Procédez au nettoyage du matériel à l’aide de nos produits conçus pour l’hygiène et la désinfection du matériel de formation au secourisme.\n- Retrouvez tous nos modèles de Mannequins RCP.\n- Poursuivez vos recherches : Défibrillateur de formation, Simulation de blessures et Support pédagogique premiers secours.",
+        "en": ""
+      },
+      "images": [
+        "mannequin-little-anne-qcpr.webp",
+        "mannequin-little-anne-qcpr-2.jpg",
+        "mannequin-little-anne-qcpr-3.png",
+        "mannequin-little-anne-qcpr-4.png"
+      ],
+      "order": 12,
+      "legacy": {
+        "wooId": 8897,
+        "slug": "little-anne-qcpr",
+        "url": "https://cardiolife.tn/product/little-anne-qcpr/"
+      }
+    },
+    {
+      "slug": "electrodes-cpr-d-padz-zoll",
+      "category": "electrodes-batteries",
+      "brand": "ZOLL",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes CPR-D-padz",
+        "en": "CPR-D-padz electrodes"
+      },
+      "summary": {
+        "fr": "Électrode adulte avec capteur RCP pour ZOLL AED Plus.",
+        "en": "Adult electrode with CPR sensor for the ZOLL AED Plus."
+      },
+      "description": {
+        "fr": "- Electrodes/patchs compatibles avec le Défibrillateur Zoll AED Plus®.\n- Accessoires indispensables à la défibrillation d’urgence pratiquée sur adulte ou enfant.\n- La conception des électrodes garantit au sauveteur secouriste pratiquant les soins cardio-respiratoires l’accès à **toutes les options thérapeutiques**.\n- Une conception unique permettant un **usage simple chez l’adulte et l’enfant**.\n- Longueur du câble reliant les électrodes : 1,10 m.",
+        "en": ""
+      },
+      "images": [
+        "electrodes-cpr-d-padz-zoll.webp"
+      ],
+      "order": 13,
+      "legacy": {
+        "wooId": 8841,
+        "slug": "zoll-aed-adulte-avec-capteur-rcp",
+        "url": "https://cardiolife.tn/product/zoll-aed-adulte-avec-capteur-rcp/"
+      }
+    },
+    {
+      "slug": "electrodes-uni-padz-zoll-aed-3",
+      "category": "electrodes-batteries",
+      "brand": "ZOLL",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes CPR Uni-padz",
+        "en": "CPR Uni-padz electrodes"
+      },
+      "summary": {
+        "fr": "Électrode universelle adulte / enfant pour ZOLL AED 3.",
+        "en": "Universal adult / child electrode for the ZOLL AED 3."
+      },
+      "description": {
+        "fr": "Les électrodes **Zoll AED 3 CPR Uni-padz** disposent d’un capteur, placé au niveau du sternum, qui évalue la profondeur et la fréquence des compressions lors du massage cardiaque. Une fois activée, la fonction de feedback du DAE apporte des instructions pendant le massage cardiaque.\n\nLes électrodes CPR Uni-Padz sont également adaptées pour la réanimation d’un enfant jusqu’à 8 ans et pesant moins de 25 kg. Pour activer le mode pédiatrique, il vous suffit d’appuyer sur le bouton “enfant” (en bas à droite).\n\n## Caractéristiques\n\n- électrodes pré-connectées\n- adhésif\n- sans latex\n- équipé d’un capteur CPR(-D)\n- durée de vie : ca. 5 ans\n- à conserver sous une température entre 0°C et 50°C",
+        "en": ""
+      },
+      "images": [
+        "electrodes-uni-padz-zoll-aed-3.webp"
+      ],
+      "order": 14,
+      "legacy": {
+        "wooId": 8845,
+        "slug": "electrode-adulte-cpr-uni-padz3-zoll-aed-3",
+        "url": "https://cardiolife.tn/product/electrode-adulte-cpr-uni-padz3-zoll-aed-3/"
+      }
+    },
+    {
+      "slug": "electrodes-pedi-padz-zoll",
+      "category": "electrodes-batteries",
+      "brand": "ZOLL",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes Pedi-padz II",
+        "en": "Pedi-padz II electrodes"
+      },
+      "summary": {
+        "fr": "Électrodes pédiatriques pour ZOLL AED Plus.",
+        "en": "Pediatric electrodes for the ZOLL AED Plus."
+      },
+      "description": {
+        "fr": "La fonctionnalité pédiatrique intelligente unique de ZOLL est intégrée dans l’AED Plus. Les électrodes Pedi-padz II sont destinées aux patients de moins de 8 ans ou de moins de 25 kg.\n\nLorsque les électrodes pédiatriques sont fixées, le DAE les détecte et passe de l’algorithme d’analyse ECG à l’algorithme pédiatrique.",
+        "en": ""
+      },
+      "images": [
+        "electrodes-pedi-padz-zoll.webp"
+      ],
+      "order": 15,
+      "legacy": {
+        "wooId": 8843,
+        "slug": "electrodes-pediatrique-zoll-pedi-padz",
+        "url": "https://cardiolife.tn/product/electrodes-pediatrique-zoll-pedi-padz/"
+      }
+    },
+    {
+      "slug": "electrodes-rcp-powerheart-g5",
+      "category": "electrodes-batteries",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes adulte avec capteur RCP",
+        "en": "Adult electrodes with CPR sensor"
+      },
+      "summary": {
+        "fr": "Électrodes Powerheart G5 avec retour sur les compressions.",
+        "en": "Powerheart G5 electrodes with compression feedback."
+      },
+      "description": {
+        "fr": "Électrodes à usage unique pour les Défibrillateur Powerheart AED G5 avec capteur RCP et Défibrillateur Powerheart AED G5, automatique (DEA) ou semi-automatique (DSA).\n\n- Le capteur se présente sous la forme d’un boîtier que l’on place sur la poitrine de la victime.\n- Il suffit de placer les mains sur ce boîtier pour effectuer le massage cardiaque.\n- Il permet de contrôler la fréquence et la profondeur du massage cardiaque.",
+        "en": ""
+      },
+      "images": [
+        "electrodes-rcp-powerheart-g5.webp"
+      ],
+      "order": 16,
+      "legacy": {
+        "wooId": 8835,
+        "slug": "powerheart-g5-avec-capteur-rcp-adulte",
+        "url": "https://cardiolife.tn/product/powerheart-g5-avec-capteur-rcp-adulte/"
+      }
+    },
+    {
+      "slug": "electrodes-adulte-powerheart-g5",
+      "category": "electrodes-batteries",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes adulte Powerheart G5",
+        "en": "Powerheart G5 adult electrodes"
+      },
+      "summary": {
+        "fr": "Électrodes non polarisées sans capteur RCP.",
+        "en": "Non-polarized electrodes without CPR sensor."
+      },
+      "description": {
+        "fr": "- Électrodes à **usage unique** pour Défibrillateur Powerheart AED G5 Automatique (DEA) ou Semi-automatique (DSA).\n- Modèle **adulte** ou **enfant**.\n- Électrodes adaptées aux technologies d’onde monophasique et biphasique.\n- Testées selon les normes internationales et conformes aux critères d’utilisation clinique.\n- Multifonctions pour un usage généralisé.\n- Retrouvez ces électrodes dans l’ Offre pack DEA / DSA G5 + housse + panneau + armoire + étiquette de maintenance.\n\n## Electrodes de défibrillation pour adulte\n\n- Electrodes **non polarisées** pour simplifier le processus d’intervention dans des conditions stressantes.\n- Les électrodes peuvent être placées à différents endroits sur le thorax (en haut à droite ou en bas à gauche) afin d’éviter les erreurs et de gagner un temps précieux lors des interventions.\n\n## Electrodes de défibrillation pour enfant\n\n- Electrodes **non polarisées** qui réduisent automatiquement la quantité d’énergie délivrée par le Powerheart G5 AED de façon à administrer la dose recommandée pour les enfants.\n- Pour les enfants de moins de 8 ans ou de 25 kg (55 Ibs).",
+        "en": ""
+      },
+      "images": [
+        "electrodes-adulte-powerheart-g5.webp"
+      ],
+      "order": 17,
+      "legacy": {
+        "wooId": 8837,
+        "slug": "powerheart-g5-sans-capteur-adulte",
+        "url": "https://cardiolife.tn/product/powerheart-g5-sans-capteur-adulte/"
+      }
+    },
+    {
+      "slug": "electrodes-pedia-powerheart-g5",
+      "category": "electrodes-batteries",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes pédiatriques Powerheart G5",
+        "en": "Powerheart G5 pediatric electrodes"
+      },
+      "summary": {
+        "fr": "Énergie adaptée aux enfants de moins de 25 kg.",
+        "en": "Energy adapted for children under 25 kg."
+      },
+      "description": {
+        "fr": "Electrodes non polarisées permettant de placer indifféremment les électrodes sur l’omoplate ou sur le flanc. Synchronisation automatique entre les électrodes et le défibrillateur. Réducteur de puissance pour les enfants de moins de 8 ans ou 25 kg.",
+        "en": ""
+      },
+      "images": [
+        "electrodes-pedia-powerheart-g5.webp"
+      ],
+      "order": 18,
+      "legacy": {
+        "wooId": 8839,
+        "slug": "powerheart-g5-pediatrique-sans-capteur",
+        "url": "https://cardiolife.tn/product/powerheart-g5-pediatrique-sans-capteur/"
+      }
+    },
+    {
+      "slug": "electrodes-adulte-powerheart-g3",
+      "category": "electrodes-batteries",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes adulte Powerheart G3",
+        "en": "Powerheart G3 adult electrodes"
+      },
+      "summary": {
+        "fr": "Électrodes de remplacement pour la gamme Powerheart G3.",
+        "en": "Replacement electrodes for the Powerheart G3 range."
+      },
+      "description": {
+        "fr": "Cette paire d’électrodes adulte G3 pour défibrillateur POWERHEART G3 et G3 Plus de Cardiac Science est conçue pour une utilisation de l’appareil sur un sujet de plus de 8 ans ou 25 kgs.\n\nAinsi, ces électrodes sont conçues pour permette à l’appareil de délivrer des chocs chez une victime adulte. Les chocs délivrer sont d’une puissance de 95 à 354 joules. La durée de validité de ces électrodes est supérieure à 2 ans.",
+        "en": ""
+      },
+      "images": [
+        "electrodes-adulte-powerheart-g3.webp"
+      ],
+      "order": 19,
+      "legacy": {
+        "wooId": 8847,
+        "slug": "electrode-adulte-powerheart-g3",
+        "url": "https://cardiolife.tn/product/electrode-adulte-powerheart-g3/"
+      }
+    },
+    {
+      "slug": "electrodes-pedia-powerheart-g3",
+      "category": "electrodes-batteries",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Électrodes pédiatriques Powerheart G3",
+        "en": "Powerheart G3 pediatric electrodes"
+      },
+      "summary": {
+        "fr": "Électrodes pédiatriques pour la gamme Powerheart G3.",
+        "en": "Pediatric electrodes for the Powerheart G3 range."
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "images": [
+        "electrodes-pedia-powerheart-g3.webp"
+      ],
+      "order": 20,
+      "legacy": {
+        "wooId": 8849,
+        "slug": "electrode-pediatrique-powerheart-g3",
+        "url": "https://cardiolife.tn/product/electrode-pediatrique-powerheart-g3/"
+      }
+    },
+    {
+      "slug": "batterie-powerheart-g5",
+      "category": "electrodes-batteries",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Batterie lithium Powerheart G5",
+        "en": "Powerheart G5 lithium battery"
+      },
+      "summary": {
+        "fr": "Batterie longue durée d’origine constructeur.",
+        "en": "Long-life genuine manufacturer battery."
+      },
+      "description": {
+        "fr": "Batterie Powerheart G5 pour défibrillateur performant : supporte 420 chocs à 300 VE (type)\n\n- Batterie intellisense G5 pour défibrillateur automatique Powerheart G5 et semi-automatique Cardiac Science Powerheart G5.\n- Batterie lithium G5 avec tension de sortie : 12 V CC (nominale), 16 heures de fonctionnement.\n- Lorsque le niveau de la batterie est faible, le défibrillateur peut encore administrer 9 chocs minimum.\n- La batterie powerheart stocke automatiquement l’historique de sa surée de service.\n- L’historique de la batterie peut être consulté avec le logiciel AED Manager.\n- Durée de vie de la batterie Powerheart G5 : 4 ans.\n\nComment remplacer la batterie Powerheart G5 ?\n\n1. Appuyez sur l’ergot.\n2. Soulevez.\n3. Insérez la batterie IntelliSense G5 neuve.\n4. Appuyez jusqu’au déclic.\n5. Assurez-vous que le voyant d’état Rescue Ready est vert.\n6. Assurez-vous que la batterie Powerheart G5 est à température ambiante avant de l’insérer dans le DAE.\n\nLa batterie IntelliSense pour le défibrillateur Cardiac Science G5 présente plusieurs avantages :\n\n1. Fiabilité: Elle est conçue pour être fiable et offrir une alimentation constante au défibrillateur. Cela garantit que l’appareil est prêt à être utilisé en cas d’urgence.\n2. Longue durée de vie: Les batteries IntelliSense sont conçues pour avoir une longue durée de vie, ce qui signifie moins de remplacements fréquents et une disponibilité accrue de l’appareil.\n3. Compatibilité: Elles sont conçues spécifiquement pour fonctionner avec le défibrillateur Cardiac Science G5, assurant une compatibilité maximale et une performance optimale.\n4. Technologie intelligente: Le nom « IntelliSense » suggère qu’elle intègre des technologies intelligentes pour surveiller l’état de la batterie et fournir des alertes en cas de besoin de remplacement.\n5. Certification CE: Le marquage CE0123 indique que la batterie est conforme aux normes européennes de sécurité et de performance pour les dispositifs médicaux, ce qui est essentiel pour les applications médicales critiques.\n\nEn résumé, la batterie IntelliSense pour le défibrillateur Cardiac Science G5 offre fiabilité, longue durée de vie, compatibilité et sécurité, ce qui en fait un choix idéal pour les environnements médicaux où la disponibilité et la performance sont cruciales.",
+        "en": ""
+      },
+      "images": [
+        "batterie-powerheart-g5.webp"
+      ],
+      "order": 21,
+      "legacy": {
+        "wooId": 8851,
+        "slug": "batterie-lithium-g5",
+        "url": "https://cardiolife.tn/product/batterie-lithium-g5/"
+      }
+    },
+    {
+      "slug": "batterie-powerheart-g3",
+      "category": "electrodes-batteries",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Batterie lithium Powerheart G3",
+        "en": "Powerheart G3 lithium battery"
+      },
+      "summary": {
+        "fr": "Batterie de remplacement pour Powerheart G3.",
+        "en": "Replacement battery for the Powerheart G3."
+      },
+      "description": {
+        "fr": "Batterie IntelliSense pour défibrillateurs Cardiac Science G3, G3+ et G3 Elite, capacité 300 chocs ou 20 heures d’utilisation opérationnelle en continu, incluant les auto-test quotidiens. Garantie 4 ans (à partir de la date d’insertion dans le DAE).\n\nDurée de vie la batterie 4 ans en veille",
+        "en": ""
+      },
+      "images": [
+        "batterie-powerheart-g3.webp"
+      ],
+      "order": 22,
+      "legacy": {
+        "wooId": 8853,
+        "slug": "batterie-lithium-g3",
+        "url": "https://cardiolife.tn/product/batterie-lithium-g3/"
+      }
+    },
+    {
+      "slug": "piles-cr123a",
+      "category": "electrodes-batteries",
+      "brand": "Duracell",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Piles lithium CR123A (lot de 10)",
+        "en": "CR123A lithium cells (pack of 10)"
+      },
+      "summary": {
+        "fr": "Alimentation de remplacement pour ZOLL AED Plus.",
+        "en": "Replacement power supply for the ZOLL AED Plus."
+      },
+      "description": {
+        "fr": "Pile Lithium CR123A – Composition Lithium Chrome (Li/Cr) – Capacité 1480 mAh – Tension 3 V –\n\nHauteur 34.5 mm – Diamètre 17.0 mm – Poids 17.0 gr",
+        "en": ""
+      },
+      "images": [
+        "piles-cr123a.webp"
+      ],
+      "order": 23,
+      "legacy": {
+        "wooId": 8855,
+        "slug": "les-piles-duracell-cr-123-a",
+        "url": "https://cardiolife.tn/product/les-piles-duracell-cr-123-a/"
+      }
+    },
+    {
+      "slug": "armoire-aivia-100",
+      "category": "armoires-supports",
+      "brand": "AIVIA",
+      "mode": null,
+      "badge": "popular",
+      "name": {
+        "fr": "Armoire AIVIA 100",
+        "en": "AIVIA 100 cabinet"
+      },
+      "summary": {
+        "fr": "Armoire murale intérieure, ouverture simple et alarme sonore.",
+        "en": "Indoor wall cabinet with easy opening and audible alarm."
+      },
+      "description": {
+        "fr": "**L’AIVIA 100 est conçue pour une installation en intérieur des bâtiments.**\n\nAlliant esthétisme robustesse et légèreté l’AIVIA 100 est composée de deux parties distinctes :\n\n- Le capot en polycarbonate\n- Le support en ABS\n\nCes matériaux bien connus dans le milieu de l’automobile, entre autres, présentent des caractéristiques étonnantes de résistance aux chocs. Le polycarbonate est utilisé pour les phares des véhicules et l’ABS pour les pare-chocs.\n\nL’accès au DAE est protégé par des scellés d’ouverture (adhésif)\n\n## CARACTÉRISTIQUES\n\nEclairage jour/nuit du compartiment DAE par leds sur détection automatique de luminosité.\n\nL’accès au DAE est protégé par des scellés plastifiés. L’ouverture du capot déclenche automatiquement une alarme visuelle (leds rouges clignotantes).\n\nAlarme sonore (80 dB).\n\n## SIGNALÉTIQUE\n\nEn face avant figurent la chaine de survie ainsi que trois pictogrammes explicites sur la conduite à tenir en cas d’utilisation.\n\nSur les côtés les labels AED et DAE séparés du logo réglementaire au défibrillateur (cœur brisé par un arc électrique).\n\n## POSITIONNEMENT\n\nAlimenté par piles, l’AIVIA 100 (4 x LR20 livrées) est exclusivement prévue pour un usage INTERIEUR en raison de l’impossibilité d’y adjoindre un système de chauffage.\n\n## DIMENSIONS\n\nH = 423 mm, L = 388 mm, P = 201 mm, Poids = 3,5 kg",
+        "en": ""
+      },
+      "images": [
+        "armoire-aivia-100.webp"
+      ],
+      "order": 24,
+      "legacy": {
+        "wooId": 8822,
+        "slug": "aivia-100",
+        "url": "https://cardiolife.tn/product/aivia-100/"
+      }
+    },
+    {
+      "slug": "armoire-aivia-in",
+      "category": "armoires-supports",
+      "brand": "AIVIA",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Armoire AIVIA IN",
+        "en": "AIVIA IN cabinet"
+      },
+      "summary": {
+        "fr": "Armoire intérieure compacte au design épuré.",
+        "en": "Compact indoor cabinet with a clean design."
+      },
+      "description": {
+        "fr": "L’armoire murale Aivia IN compatible avec tous les DAE est **conçue pour une installation en intérieur des bâtiments**. Alarme visuelle et sonore paramétrable en tonalité et intensité de 85 à 100dB. 3 ans d’autonomie 2 Piles AA/LR06 Format Compact Largeur: 34 cm Hauteur: 41,5 cm Profondeur: 20 cm Poids : 2k\n\n- Nouveau système d’ouverture ergonomique avec poignée intégrée permettant un accès rapide au DAE en situation d’urgence.\n- Alarme visuelle et sonore (niveau sonore réglable), pile 3 ans d’autonomie.\n- Conçue pour faciliter l’installation et la maintenance, le remplacement des pièces s’effectue sans aucun outil.\n- L’accès au DAE est protégé par des scellés d’ouverture (adhésif).",
+        "en": ""
+      },
+      "images": [
+        "armoire-aivia-in.webp",
+        "armoire-aivia-in-2.png"
+      ],
+      "order": 25,
+      "legacy": {
+        "wooId": 8975,
+        "slug": "armoire-aivia-in",
+        "url": "https://cardiolife.tn/product/armoire-aivia-in/"
+      }
+    },
+    {
+      "slug": "armoire-aivia-s",
+      "category": "armoires-supports",
+      "brand": "AIVIA",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Armoire AIVIA S",
+        "en": "AIVIA S cabinet"
+      },
+      "summary": {
+        "fr": "Armoire extérieure chauffée et ventilée.",
+        "en": "Heated and ventilated outdoor cabinet."
+      },
+      "description": {
+        "fr": "**L’AIVIA S est conçue pour une installation en intérieur des bâtiments.**\n\nAlliant esthétisme, robustesse et légèreté, L’AIVIA S est composée de deux parties distinctes :\n\n- Le capot en polycarbonate\n- Le support en ABS\n\nCes matériaux bien connus dans le milieu de l’automobile, entre autres, présentent des caractéristiques de résistance aux chocs étonnantes.\n\nEn face avant figure **la chaîne de survie** ainsi que trois pictogrammes explicites sur la conduite à tenir en cas d’utilisation.\n\nSur les côtés les acronymes **AED** et **DAE**, séparés du logo réglementaire au défibrillateur (cœur brisé par un arc électrique).\n\nL’accès au DAE est protégé par des scellés d’ouverture (adhésif)\n\n## SIGNALÉTIQUE\n\nEn face avant figurent la chaine de survie ainsi que trois pictogrammes explicites sur la conduite à tenir en cas d’utilisation.\n\n## DIMENSIONS\n\nH = 400 mm, L = 341 mm, P = 198 mm, Poids = 1,5 kg",
+        "en": ""
+      },
+      "images": [
+        "armoire-aivia-s.webp"
+      ],
+      "order": 26,
+      "legacy": {
+        "wooId": 8824,
+        "slug": "aivia-s",
+        "url": "https://cardiolife.tn/product/aivia-s/"
+      }
+    },
+    {
+      "slug": "support-ambulance",
+      "category": "armoires-supports",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Support ambulance",
+        "en": "Ambulance mount"
+      },
+      "summary": {
+        "fr": "Fixation sécurisée du défibrillateur en véhicule.",
+        "en": "Secure in-vehicle mounting for the defibrillator."
+      },
+      "description": {
+        "fr": "Le support métallique pour défibrillateur est conçu spécifiquement pour les environnements d’urgence, offrant une solution robuste et sécurisée pour le stockage et l’accès rapide aux défibrillateurs à bord des ambulances. Ce support est fabriqué en acier de haute qualité, garantissant une durabilité et une résistance optimales, même dans les conditions les plus exigeantes.\n\n## Caractéristiques\n\n- **Matériau de haute qualité :** Fabriqué en acier robuste, ce support assure une protection maximale du défibrillateur contre les chocs et les vibrations pendant le transport.\n- **Conception sécurisée :** Le support est équipé de mécanismes de verrouillage sécurisés pour maintenir le défibrillateur en place, empêchant tout déplacement ou chute accidentelle.\n- **Accès rapide :** La conception ergonomique permet un accès rapide et facile au défibrillateur en cas d'urgence, assurant une intervention immédiate.",
+        "en": ""
+      },
+      "images": [
+        "support-ambulance.webp"
+      ],
+      "order": 27,
+      "legacy": {
+        "wooId": 8858,
+        "slug": "support-ambulance",
+        "url": "https://cardiolife.tn/product/support-ambulance/"
+      }
+    },
+    {
+      "slug": "sacoche-zoll-aed-plus",
+      "category": "sacoches-kits",
+      "brand": "ZOLL",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Sacoche de transport ZOLL AED Plus",
+        "en": "ZOLL AED Plus carry case"
+      },
+      "summary": {
+        "fr": "Sacoche souple avec poche pour accessoires.",
+        "en": "Soft case with an accessory pocket."
+      },
+      "description": {
+        "fr": "La sacoche pour défibrillateur **Zoll AED +** vous permettra de ranger, protéger et transporter facilement votre défibrillateur **Zoll AED +**. Cette dernière dispose d’une sangle facilitant son transport.\n\nAvec cette sacoche, vous pourrez stocker et protéger en un seul et même endroit :\n\n- Votre défibrillateur **Zoll AED +**\n- Une paire d’électrodes supplémentaires\n- Un jeu de pile de rechanges.",
+        "en": ""
+      },
+      "images": [
+        "sacoche-zoll-aed-plus.webp"
+      ],
+      "order": 28,
+      "legacy": {
+        "wooId": 8830,
+        "slug": "zoll-aed",
+        "url": "https://cardiolife.tn/product/zoll-aed/"
+      }
+    },
+    {
+      "slug": "sacoche-zoll-aed-3",
+      "category": "sacoches-kits",
+      "brand": "ZOLL",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Sacoche de transport ZOLL AED 3",
+        "en": "ZOLL AED 3 carry case"
+      },
+      "summary": {
+        "fr": "Sacoche avec bandoulière, accès rapide à l’appareil.",
+        "en": "Case with shoulder strap for quick access."
+      },
+      "description": {
+        "fr": "Cette sacoche de transport, indispensable pour protéger efficacement le défibrillateur **Zoll AED 3**, vous permet de ranger :\n\n– votre défibrillateur « prêt à l’emploi », tout en ayant une visibilité sur le témoin d’état opérationnel de l’appareil (témoin lumineux vert, qui se situe en haut à gauche de l’appareil). – le kit de premier secours. – une paire d’électrodes de rechange supplémentaire.",
+        "en": ""
+      },
+      "images": [
+        "sacoche-zoll-aed-3.webp"
+      ],
+      "order": 29,
+      "legacy": {
+        "wooId": 8834,
+        "slug": "zoll-aed-3",
+        "url": "https://cardiolife.tn/product/zoll-aed-3/"
+      }
+    },
+    {
+      "slug": "sacoche-powerheart-g5",
+      "category": "sacoches-kits",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Sacoche de transport Powerheart G5",
+        "en": "Powerheart G5 carry case"
+      },
+      "summary": {
+        "fr": "Protection renforcée pour les interventions mobiles.",
+        "en": "Reinforced protection for mobile use."
+      },
+      "description": {
+        "fr": "Cet étui de transport constitue une protection supplémentaire pour votre **DAE** **Powerheart G5** et permet à un secouriste de prendre et de transporter rapidement l’appareil en cas d’urgence.\n\n- Sacoche avec fenêtre pour voir la date de péremption des électrodes.\n- Fabrication robuste pour tous les usages.\n- Insertion de l’appareil dans la sacoche très facile.\n\nLa sacoche dispose d’un poche accessoire pour la batterie, les électrodes et le kit de 1ers secours",
+        "en": ""
+      },
+      "images": [
+        "sacoche-powerheart-g5.webp"
+      ],
+      "order": 30,
+      "legacy": {
+        "wooId": 8828,
+        "slug": "powerheart-g5",
+        "url": "https://cardiolife.tn/product/powerheart-g5/"
+      }
+    },
+    {
+      "slug": "sacoche-powerheart-g3",
+      "category": "sacoches-kits",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Sacoche de transport Powerheart G3",
+        "en": "Powerheart G3 carry case"
+      },
+      "summary": {
+        "fr": "Sacoche rembourrée avec fenêtre de contrôle.",
+        "en": "Padded case with an inspection window."
+      },
+      "description": {
+        "fr": "Cette **sacoche de transport et de protection** vous donnera la possibilité de transporter et de protéger votre **défibrillateur Powerheart G3**.\n\n- Sacoche avec fenêtre pour voir la date de péremption des électrodes.\n- Fabrication robuste pour tous les usages.\n- Insertion de l’appareil dans la sacoche très facile.\n\nLa sacoche dispose d’un poche accessoire pour la batterie, les électrodes et le kit de 1ers secours.",
+        "en": ""
+      },
+      "images": [
+        "sacoche-powerheart-g3.webp"
+      ],
+      "order": 31,
+      "legacy": {
+        "wooId": 8945,
+        "slug": "sacoche-de-transport-powerheart-g3",
+        "url": "https://cardiolife.tn/product/sacoche-de-transport-powerheart-g3/"
+      }
+    },
+    {
+      "slug": "kit-secours-powerheart-g5",
+      "category": "sacoches-kits",
+      "brand": "Cardiac Science",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Kit de premiers secours Powerheart G5",
+        "en": "Powerheart G5 first-aid kit"
+      },
+      "summary": {
+        "fr": "Masque, ciseaux, rasoir, gants et compresses.",
+        "en": "Mask, scissors, razor, gloves and compresses."
+      },
+      "description": {
+        "fr": "Le **Kit de premiers secours Powerheart G5** est un accessoire indispensable pour compléter votre défibrillateur Powerheart G5. Conçu pour vous aider à réagir rapidement et efficacement en cas d’urgence, ce kit contient tous les éléments essentiels pour administrer les premiers soins avant l’arrivée des secours.\n\n## Caractéristiques principales\n\n- Contient des ciseaux, des gants jetables, une serviette antiseptique et un rasoir pour préparer la zone de défibrillation.\n- Compatible avec le défibrillateur Powerheart G5.\n- Facile à transporter, idéal pour les espaces publics, les bureaux et les installations sportives.\n- Permet de gagner un temps précieux en cas d’arrêt cardiaque soudain.\n\nCe kit de premiers secours vous assure d’être parfaitement équipé pour intervenir rapidement et sauver des vies.",
+        "en": ""
+      },
+      "images": [
+        "kit-secours-powerheart-g5.webp",
+        "kit-secours-powerheart-g5-2.png"
+      ],
+      "order": 32,
+      "legacy": {
+        "wooId": 9837,
+        "slug": "kit-de-premiers-secours-powerheart-g5",
+        "url": "https://cardiolife.tn/product/kit-de-premiers-secours-powerheart-g5/"
+      }
+    },
+    {
+      "slug": "kit-secours-zoll-aed-plus",
+      "category": "sacoches-kits",
+      "brand": "ZOLL",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Kit de premiers secours ZOLL AED Plus",
+        "en": "ZOLL AED Plus first-aid kit"
+      },
+      "summary": {
+        "fr": "L’essentiel pour préparer la victime avant le choc.",
+        "en": "The essentials to prepare the victim before the shock."
+      },
+      "description": {
+        "fr": "Le **Kit de premiers secours ZOLL AED+** est un complément essentiel pour optimiser l’efficacité de votre défibrillateur ZOLL AED+. Conçu pour une utilisation rapide et intuitive, ce kit contient tous les éléments nécessaires pour préparer la victime et assurer une intervention d’urgence dans les meilleures conditions.\n\n## Caractéristiques principales\n\n- Comprend des ciseaux, des gants jetables, une serviette antiseptique et un rasoir pour préparer la zone de défibrillation.\n- Spécialement conçu pour être utilisé avec le défibrillateur ZOLL AED+.\n- Léger, compact et facile à transporter, idéal pour les environnements professionnels, scolaires et publics.\n\n- Permet une intervention rapide et efficace en cas d’arrêt cardiaque, améliorant ainsi les chances de survie.\n\nLe Kit de premiers secours ZOLL AED+ vous garantit d’avoir tout le nécessaire à portée de main pour une intervention vitale.",
+        "en": ""
+      },
+      "images": [
+        "kit-secours-zoll-aed-plus.webp"
+      ],
+      "order": 33,
+      "legacy": {
+        "wooId": 9840,
+        "slug": "kit-de-premiers-secours-zoll-aed",
+        "url": "https://cardiolife.tn/product/kit-de-premiers-secours-zoll-aed/"
+      }
+    },
+    {
+      "slug": "signaletique-dae",
+      "category": "signaletique",
+      "brand": "Cardio Life",
+      "mode": null,
+      "badge": null,
+      "name": {
+        "fr": "Kit signalétique d’emplacement DAE",
+        "en": "AED location signage kit"
+      },
+      "summary": {
+        "fr": "Panneaux et fléchages pour repérer le défibrillateur.",
+        "en": "Signs and arrows to locate the defibrillator."
+      },
+      "description": {
+        "fr": "Les panneaux défibrillateur sont indispensables et garantissent un accès rapide à ce dispositif",
+        "en": ""
+      },
+      "images": [
+        "signaletique-dae.webp"
+      ],
+      "order": 34,
+      "legacy": {
+        "wooId": 8826,
+        "slug": "signaletiques-demplacements",
+        "url": "https://cardiolife.tn/product/signaletiques-demplacements/"
+      }
+    }
+  ]
+}

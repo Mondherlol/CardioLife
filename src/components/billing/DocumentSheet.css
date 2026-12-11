@@ -1,0 +1,368 @@
+/* ===== DOCUMENT COMMERCIAL A4 =====
+   Mesures en millimètres : la feuille fait 210 mm à l'écran comme sur papier.
+   Couleurs en dur (pas de variables du thème) : un document imprimé ou mis en
+   PDF ne doit pas changer si le thème de l'application évolue.
+   Style sobre : encre ardoise, filets fins, aucun aplat de couleur. */
+
+.ds-sheet {
+  --ds-ink: #0f172a;
+  --ds-text: #334155;
+  --ds-muted: #64748b;
+  --ds-faint: #94a3b8;
+  --ds-line: #e2e8f0;
+  --ds-soft: #f8fafc;
+  --ds-accent: #f97316;
+  --ds-accent-dark: #c2410c;
+  --ds-accent-soft: #fff7ed;
+
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm 16mm 12mm;
+  background: #fff;
+  color: var(--ds-text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 9pt;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ds-pre { white-space: pre-line; }
+
+/* Filigrane : posé par-dessus tout le contenu, à très faible opacité. */
+.ds-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80pt;
+  font-weight: 800;
+  letter-spacing: 4mm;
+  color: var(--ds-ink);
+  opacity: 0.05;
+  transform: rotate(-30deg);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.ds-label {
+  font-size: 6.8pt;
+  font-weight: 600;
+  letter-spacing: 0.35mm;
+  text-transform: uppercase;
+  color: var(--ds-accent-dark);
+  margin-bottom: 1.2mm;
+}
+
+/* ── En-tête ── */
+.ds-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10mm;
+  padding-bottom: 6mm;
+  border-bottom: 0.3mm solid var(--ds-line);
+}
+
+.ds-logo {
+  display: block;
+  max-width: 48mm;
+  max-height: 17mm;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.ds-title-block { text-align: right; padding-top: 1mm; }
+
+.ds-title {
+  font-size: 22pt;
+  font-weight: 800;
+  letter-spacing: 1.5mm;
+  line-height: 1;
+  color: var(--ds-ink);
+}
+
+.ds-number {
+  margin-top: 2mm;
+  font-size: 9.5pt;
+  font-weight: 700;
+  color: var(--ds-accent-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-meta {
+  margin: 2mm 0 0 auto;
+  font-size: 8pt;
+}
+.ds-meta-row { display: flex; justify-content: flex-end; gap: 3mm; padding: 0.2mm 0; }
+.ds-meta dt { color: var(--ds-muted); }
+.ds-meta dd {
+  margin: 0;
+  min-width: 20mm;
+  font-weight: 600;
+  color: var(--ds-ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Société / destinataire ── */
+.ds-parties {
+  display: flex;
+  align-items: flex-start;
+  gap: 8mm;
+  margin-top: 6mm;
+}
+
+.ds-party {
+  flex: 1;
+  font-size: 8.2pt;
+  line-height: 1.5;
+}
+.ds-party--client {
+  padding: 3.5mm 4.5mm;
+  border: 0.3mm solid var(--ds-line);
+  background: var(--ds-soft);
+  border-radius: 2mm;
+}
+
+.ds-party-name {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin-bottom: 0.6mm;
+}
+.ds-party-strong { font-weight: 600; color: var(--ds-ink); }
+
+.ds-bank {
+  margin-top: 2.5mm;
+  padding-top: 2mm;
+  border-top: 0.25mm solid var(--ds-line);
+  line-height: 1.45;
+}
+.ds-bank .ds-label { margin-bottom: 0.5mm; }
+
+.ds-site {
+  margin-top: 2mm;
+  font-size: 8pt;
+}
+.ds-site span {
+  display: block;
+  font-size: 6.8pt;
+  font-weight: 600;
+  letter-spacing: 0.35mm;
+  text-transform: uppercase;
+  color: var(--ds-accent-dark);
+}
+.ds-subject {
+  margin-top: 7mm;
+  font-size: 9.2pt;
+  color: var(--ds-ink);
+}
+.ds-subject span {
+  font-weight: 700;
+  color: var(--ds-accent-dark);
+}
+
+/* ── Lignes ── */
+.ds-lines {
+  width: 100%;
+  margin-top: 6mm;
+  border-collapse: collapse;
+}
+
+.ds-lines thead th {
+  padding: 0 2.5mm 2mm;
+  border-bottom: 0.4mm solid var(--ds-ink);
+  font-size: 6.8pt;
+  font-weight: 700;
+  letter-spacing: 0.3mm;
+  text-transform: uppercase;
+  color: var(--ds-ink);
+  text-align: left;
+}
+.ds-lines thead th:first-child,
+.ds-lines td:first-child { padding-left: 0; }
+.ds-lines thead th:last-child,
+.ds-lines td:last-child { padding-right: 0; }
+
+.ds-lines td {
+  padding: 2.8mm 2.5mm;
+  border-bottom: 0.25mm solid var(--ds-line);
+  vertical-align: top;
+}
+
+.ds-lines tr { break-inside: avoid; page-break-inside: avoid; }
+
+.ds-num {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ds-col-label { width: 100%; }
+.ds-strong { font-weight: 600; color: var(--ds-ink); }
+
+.ds-item-label { font-weight: 600; color: var(--ds-ink); }
+.ds-ref {
+  margin-right: 2mm;
+  font-size: 7.4pt;
+  font-weight: 500;
+  color: var(--ds-faint);
+}
+.ds-desc {
+  margin-top: 0.8mm;
+  font-size: 7.9pt;
+  color: var(--ds-muted);
+}
+
+.ds-row-section td {
+  padding-top: 5mm;
+  font-size: 7.6pt;
+  font-weight: 700;
+  letter-spacing: 0.3mm;
+  text-transform: uppercase;
+  color: var(--ds-accent-dark);
+  border-bottom: 0.3mm solid var(--ds-line);
+}
+
+.ds-row-text td {
+  font-style: italic;
+  color: var(--ds-muted);
+}
+
+.ds-empty {
+  text-align: center;
+  color: var(--ds-muted);
+  padding: 8mm !important;
+}
+
+/* ── Bas de document ── */
+.ds-bottom {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ds-closing {
+  margin-top: 6mm;
+  padding-top: 4mm;
+  border-top: 0.3mm solid var(--ds-ink);
+  font-size: 9pt;
+  color: var(--ds-ink);
+  break-inside: avoid;
+}
+.ds-closing p { margin: 0; }
+.ds-words strong { font-weight: 700; }
+.ds-note { margin-top: 1.5mm !important; font-size: 8.2pt; font-weight: 600; }
+.ds-totals {
+  width: 74mm;
+  flex-shrink: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.ds-totals th,
+.ds-totals td {
+  padding: 1.5mm 0;
+  font-size: 8.6pt;
+}
+.ds-totals th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ds-muted);
+}
+.ds-totals td {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ds-ink);
+}
+.ds-base { font-size: 7.4pt; color: var(--ds-faint); }
+.ds-totals-strong th,
+.ds-totals-strong td {
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+.ds-totals-grand th,
+.ds-totals-grand td {
+  padding: 3mm 3.5mm;
+  background: var(--ds-accent);
+  color: #fff;
+  font-size: 10.5pt;
+  font-weight: 800;
+}
+.ds-totals-grand td { font-size: 12.5pt; }
+.ds-totals-grand th { border-radius: 1.5mm 0 0 1.5mm; }
+.ds-totals-grand td { border-radius: 0 1.5mm 1.5mm 0; }
+.ds-totals-grand small { font-size: 8pt; font-weight: 600; }
+.ds-totals tr:nth-last-child(2) th,
+.ds-totals tr:nth-last-child(2) td { padding-bottom: 2.5mm; }
+
+.ds-texts {
+  margin-top: 8mm;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5mm;
+  font-size: 8.2pt;
+  break-inside: avoid;
+}
+.ds-terms { color: var(--ds-muted); }
+
+.ds-signatures {
+  display: flex;
+  justify-content: space-between;
+  gap: 14mm;
+  margin-top: 8mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.ds-sign {
+  width: 70mm;
+  min-height: 30mm;
+  text-align: center;
+  font-size: 9pt;
+  font-weight: 600;
+  color: var(--ds-ink);
+}
+.ds-sign small {
+  display: block;
+  margin-top: 0.5mm;
+  font-size: 7.4pt;
+  font-weight: 400;
+  color: var(--ds-muted);
+}
+.ds-spacer {
+  flex: 1;
+  min-height: 8mm;
+}
+
+.ds-footer {
+  padding-top: 3.5mm;
+  border-top: 0.25mm solid var(--ds-line);
+  text-align: center;
+  font-size: 7pt;
+  line-height: 1.5;
+  color: var(--ds-faint);
+}
+
+/* ── Bon de livraison ── */
+.ds-title--long { font-size: 17pt; letter-spacing: 0.8mm; }
+.ds-serials {
+  margin-top: 0.8mm;
+  font-size: 7.6pt;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ds-qty-total {
+  margin-top: 3mm;
+  text-align: right;
+  font-size: 9pt;
+  color: var(--ds-muted);
+}
+.ds-qty-total strong { color: var(--ds-ink); font-size: 10.5pt; }

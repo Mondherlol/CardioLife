@@ -5,8 +5,11 @@ import {
   ArrowLeft, Building2, MapPin,
   User, FileText, Activity, Calendar, Pencil,
   GraduationCap, ClipboardList, Clock, CheckCircle2, MinusCircle,
-  ChevronRight, AlertTriangle, Banknote,
+  ChevronRight, AlertTriangle, Banknote, Receipt,
 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { canAccess } from '../lib/access'
+import ClientSalesTab from '../components/billing/ClientSalesTab'
 import { getClient, clientLogoUrl } from '../api/clients'
 import { getInstallations } from '../api/installations'
 import { getInterventions, closeIntervention } from '../api/interventions'
@@ -219,6 +222,7 @@ function ControlsClientTab({ clientId, installations }) {
 const TABS = [
   { id: 'sites',        label: 'Sites',        icon: Building2 },
   { id: 'documents',    label: 'Documents',    icon: FileText },
+  { id: 'ventes',       label: 'Factures & devis', icon: Receipt, module: 'billing' },
   { id: 'controles',    label: 'Contrôles',    icon: ClipboardList },
   { id: 'planning',     label: 'Planning',     icon: Calendar },
   { id: 'formations',   label: 'Formations',   icon: GraduationCap },
@@ -227,6 +231,8 @@ const TABS = [
 export default function ClientDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const tabs = TABS.filter(t => !t.module || canAccess(user, t.module))
 
   const [client, setClient]           = useState(null)
   const [installations, setInstallations] = useState([])
@@ -234,7 +240,7 @@ export default function ClientDetailPage() {
   /* L'onglet vit dans l'URL : en revenant d'un contrôle ou d'un site, on
      retrouve l'onglet quitté et non le premier de la liste. */
   const [searchParams, setSearchParams] = useSearchParams()
-  const activeTab = TABS.some(t => t.id === searchParams.get('tab'))
+  const activeTab = tabs.some(t => t.id === searchParams.get('tab'))
     ? searchParams.get('tab')
     : 'sites'
   const setActiveTab = id => setSearchParams(
@@ -260,6 +266,8 @@ export default function ClientDetailPage() {
         // Contrats en cours, un par site couvert.
         getContracts({ client: id, status: 'actif', limit: 200 }).catch(() => ({ data: [] })),
       ])
+      // Un prospect n'a pas de fiche client : il a la sienne.
+      if (clientData?.prospect) { navigate(`/prospects/${id}`, { replace: true }); return }
       setClient(clientData)
       setInstallations(Array.isArray(installationsData.data) ? installationsData.data : [])
       setCovered(new Set((contractsData?.data || []).map(c => String(c.site?._id || c.site))).size)
@@ -338,7 +346,7 @@ export default function ClientDetailPage() {
 
       {/* ── Tabs ──────────────────────────────────── */}
       <div className="cd-tabs">
-        {TABS.map(tab => {
+        {tabs.map(tab => {
           const Icon = tab.icon
           return (
             <button
@@ -364,6 +372,8 @@ export default function ClientDetailPage() {
         {activeTab === 'documents' && (
           <ClientDocumentsTab clientId={id} />
         )}
+
+        {activeTab === 'ventes' && <ClientSalesTab clientId={id} />}
 
         {/* ── Contrôles ─────────────────────────── */}
         {activeTab === 'controles' && (

@@ -24,6 +24,13 @@ const permissionsSchema = new mongoose.Schema({
   canAccessDashboard:    { type: Boolean },
   canAccessPlanning:     { type: Boolean },
   canAccessDocuments:    { type: Boolean },
+  /* Facturation : consulter, ou créer et finaliser devis, factures et avoirs.
+     Sans défaut : seuls les comptes à qui on l'attribue y accèdent. */
+  canViewBilling:        { type: Boolean },
+  canManageBilling:      { type: Boolean },
+  /* E-commerce : consulter le catalogue du site, ou le modifier et publier. */
+  canViewCommerce:       { type: Boolean },
+  canManageCommerce:     { type: Boolean },
 }, { _id: false })
 
 const userSchema = new mongoose.Schema({

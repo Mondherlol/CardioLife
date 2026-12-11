@@ -27,10 +27,24 @@ const replacementsRoutes    = require('./routes/replacements')
 const profileRoutes         = require('./routes/profile')
 const dashboardRoutes       = require('./routes/dashboard')
 const todosRoutes           = require('./routes/todos')
+const billingRoutes         = require('./modules/billing/routes')
+const commerceRoutes        = require('./modules/commerce/routes')
+const catalogPublicRoutes   = require('./modules/commerce/publicRoutes')
 
 const app = express()
 
 connectDB()
+
+/* Derrière nginx, l'IP du visiteur arrive dans X-Forwarded-For. TRUST_PROXY=1
+   la fait lire (limite de requêtes de l'API catalogue) ; sans proxy, ne pas le définir. */
+if (process.env.TRUST_PROXY) {
+  const v = process.env.TRUST_PROXY
+  app.set('trust proxy', /^\d+$/.test(v) ? Number(v) : v)
+}
+
+/* API publique du catalogue, montée avant le CORS de l'application : elle a
+   ses propres domaines autorisés (le site), et rien d'autre ne passe par elle. */
+app.use('/api/catalog/v1', catalogPublicRoutes)
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5174')
   .split(',')
@@ -46,6 +60,8 @@ app.use(cors({
    catalogue de quelques dizaines de fiches, descriptions comprises, dépasse
    largement les 100 ko admis par défaut. */
 app.use(express.json({ limit: '10mb' }))
+// Pièces jointes de facturation : jamais en accès libre (route authentifiée du module).
+app.use('/uploads/billing', (req, res) => res.status(404).end())
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
 app.use('/api/auth',         authRoutes)
@@ -71,6 +87,10 @@ app.use('/api/replacements',   replacementsRoutes)
 app.use('/api/profile',        profileRoutes)
 app.use('/api/dashboard',      dashboardRoutes)
 app.use('/api/todos',          todosRoutes)
+// Suivi d'ouverture des emails : public, la messagerie du client n'est pas connectée.
+app.use('/api/mail-open',      require('./modules/billing/tracking').router)
+app.use('/api/billing',        billingRoutes)
+app.use('/api/commerce',       commerceRoutes)
 
 app.use((err, req, res, next) => {
   console.error(err.stack)

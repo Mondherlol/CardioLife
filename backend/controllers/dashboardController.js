@@ -30,7 +30,7 @@ async function getDashboard(req, res) {
     upcomingAppointmentsRaw,
   ] = await Promise.all([
     countDeas(),
-    Client.countDocuments({ isActive: true }),
+    Client.countDocuments({ isActive: true, prospect: { $ne: true } }),
     Intervention.countDocuments({ createdAt: { $gte: startOfMonth } }),
     Intervention.countDocuments({ status: { $in: ['planifie', 'en_cours'] } }),
     Product.aggregate([

@@ -3,3 +3,5 @@ node_modules/
 
 # Documents des clients (dont les rapports PDF archivés) : données clients, jamais dans le dépôt.
 uploads/documents/
+# Images et documents du catalogue web : envois et copies de reprise, propres à chaque serveur.
+uploads/commerce/

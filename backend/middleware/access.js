@@ -9,6 +9,8 @@ const MODULES = {
   clients:     { permissions: ['canManageClients'] },
   stock:       { permissions: ['canViewStock', 'canManageStock'] },
   contracts:   { permissions: ['canManageContracts'] },
+  billing:     { permissions: ['canViewBilling', 'canManageBilling'] },
+  commerce:    { permissions: ['canViewCommerce', 'canManageCommerce'] },
   maintenance: {
     // Pas de rôle en dur : voir la note dans `src/lib/access.js`.
     permissions: ['canManageInterventions', 'canManageDevices', 'canManageFormations'],
@@ -33,9 +35,11 @@ const ROLE_PERMISSION_PRESETS = {
   superadmin: 'all',
   technicien: ['canManageInterventions', 'canManageDevices', 'canViewStock', 'canAccessPlanning'],
   commercial: ['canAccessDashboard', 'canManageClients', 'canManageContracts', 'canViewStock',
-               'canAccessPlanning', 'canAccessDocuments'],
+               'canAccessPlanning', 'canAccessDocuments', 'canViewBilling', 'canManageBilling',
+               'canViewCommerce', 'canManageCommerce'],
   assistante: ['canAccessDashboard', 'canManageClients', 'canManageFormations', 'canViewStock',
-               'canAccessPlanning', 'canAccessDocuments'],
+               'canAccessPlanning', 'canAccessDocuments', 'canViewBilling', 'canManageBilling',
+               'canViewCommerce'],
   readonly:   ['canAccessDashboard', 'canAccessPlanning', 'canAccessDocuments'],
 }
 
@@ -44,6 +48,8 @@ const PERMISSION_KEYS = [
   'canViewStock', 'canManageStock',
   'canManageInterventions', 'canManageUsers', 'canViewReports', 'canManageFormations',
   'canAccessDashboard', 'canAccessPlanning', 'canAccessDocuments',
+  'canViewBilling', 'canManageBilling',
+  'canViewCommerce', 'canManageCommerce',
 ]
 
 /**

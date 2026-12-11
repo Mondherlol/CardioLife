@@ -92,7 +92,8 @@ async function getAll(req, res) {
   const { governorate, search, q, archived = 'false', sort = 'createdAt', dir = 'desc' } = req.query
   const paging = pageParams(req.query)
 
-  const filter = { isActive: archived === 'true' ? false : true }
+  // Les prospects (créés depuis un devis) n'entrent dans la liste qu'une fois facturés.
+  const filter = { isActive: archived === 'true' ? false : true, prospect: { $ne: true } }
   if (governorate) filter['address.governorate'] = governorate
   /* Recherche au fil de la frappe : « TELEP » doit trouver TELEPERFORMANCE,
      ce que l'index texte — qui ne connaît que des mots entiers — ne fait pas. */
@@ -131,7 +132,7 @@ async function getAll(req, res) {
 
 async function lookup(req, res) {
   const { q, limit = 20 } = req.query
-  const filter = { isActive: true }
+  const filter = { isActive: true, prospect: { $ne: true } }
   if (q) filter.name = accentRegex(q)
   const clients = await Client.find(filter)
     .select('name address.city')

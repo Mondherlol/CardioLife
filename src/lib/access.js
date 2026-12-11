@@ -37,6 +37,16 @@ export const MODULES = {
     label: 'Contrats',
     permissions: ['canManageContracts'],
   },
+  billing: {
+    label: 'Facturation',
+    // Consulter suffit à ouvrir le menu ; créer et finaliser exige la gestion.
+    permissions: ['canViewBilling', 'canManageBilling'],
+  },
+  commerce: {
+    label: 'E-commerce',
+    // Consulter le catalogue du site ; le modifier et publier exige la gestion.
+    permissions: ['canViewCommerce', 'canManageCommerce'],
+  },
   maintenance: {
     label: 'Maintenance',
     /* Aucun rôle en dur ici. Un technicien accédait à la Maintenance quoi qu'on
@@ -75,7 +85,7 @@ export const MODULES = {
 /** Ordre de repli quand la page demandée est interdite. */
 export const MODULE_FALLBACK_ORDER = [
   'dashboard', 'maintenance', 'planning', 'clients',
-  'stock', 'contracts', 'documents', 'profile',
+  'stock', 'contracts', 'billing', 'commerce', 'documents', 'profile',
 ]
 
 /**
@@ -91,9 +101,11 @@ export const ROLE_PERMISSION_PRESETS = {
   superadmin: 'all',
   technicien: ['canManageInterventions', 'canManageDevices', 'canViewStock', 'canAccessPlanning'],
   commercial: ['canAccessDashboard', 'canManageClients', 'canManageContracts', 'canViewStock',
-               'canAccessPlanning', 'canAccessDocuments'],
+               'canAccessPlanning', 'canAccessDocuments', 'canViewBilling', 'canManageBilling',
+               'canViewCommerce', 'canManageCommerce'],
   assistante: ['canAccessDashboard', 'canManageClients', 'canManageFormations', 'canViewStock',
-               'canAccessPlanning', 'canAccessDocuments'],
+               'canAccessPlanning', 'canAccessDocuments', 'canViewBilling', 'canManageBilling',
+               'canViewCommerce'],
   readonly:   ['canAccessDashboard', 'canAccessPlanning', 'canAccessDocuments'],
 }
 
@@ -102,6 +114,8 @@ export const PERMISSION_KEYS = [
   'canViewStock', 'canManageStock',
   'canManageInterventions', 'canManageUsers', 'canViewReports', 'canManageFormations',
   'canAccessDashboard', 'canAccessPlanning', 'canAccessDocuments',
+  'canViewBilling', 'canManageBilling',
+  'canViewCommerce', 'canManageCommerce',
 ]
 
 /**
@@ -158,6 +172,8 @@ export const MODULE_PATHS = {
   clients:     '/clients',
   stock:       '/stock',
   contracts:   '/contrats',
+  billing:     '/factures',
+  commerce:    '/commerce/produits',
   maintenance: '/maintenance',
   planning:    '/planning',
   documents:   '/documents',
@@ -174,6 +190,26 @@ export function firstAccessiblePath(user) {
  * catalogue est courant — identifier la batterie montée sur un DAE pendant une
  * intervention l'exige — modifier les quantités l'est beaucoup moins.
  */
+/** Facturation : consulter, ou créer et finaliser. */
+export function billingRights(user) {
+  const admin = isAdmin(user)
+  return {
+    canView: admin || !!user?.permissions?.canViewBilling || !!user?.permissions?.canManageBilling,
+    canEdit: admin || !!user?.permissions?.canManageBilling,
+    canConfigure: admin,
+  }
+}
+
+/** E-commerce : consulter le catalogue du site, ou le modifier et publier. */
+export function commerceRights(user) {
+  const admin = isAdmin(user)
+  return {
+    canView: admin || !!user?.permissions?.canViewCommerce || !!user?.permissions?.canManageCommerce,
+    canEdit: admin || !!user?.permissions?.canManageCommerce,
+    isAdmin: admin,
+  }
+}
+
 export function stockRights(user) {
   const admin = isAdmin(user)
   return {

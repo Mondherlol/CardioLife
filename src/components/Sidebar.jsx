@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react'
 import {
   LayoutDashboard, Users, Package, FileText,
   Wrench, Calendar, File,
-  Settings, UserCircle, ChevronLeft, ChevronRight,
+  Settings, UserCircle, ChevronLeft, ChevronRight, Receipt, FileSignature,
+  ShoppingBag, FolderTree, Sparkles, Truck,
 } from 'lucide-react'
 import { useSidebar } from '../context/SidebarContext'
 import { useAuth }    from '../context/AuthContext'
@@ -23,6 +24,21 @@ const ALL_NAV = [
   { icon: Wrench,          label: 'Maintenance',      to: '/maintenance', module: 'maintenance' },
   { icon: Calendar,        label: 'Planning',         to: '/planning',    module: 'planning' },
   { icon: File,            label: 'Documents',        to: '/documents',   module: 'documents' },
+]
+
+/* Sections sous la navigation : la vente (devis, factures, prospects) et le
+   catalogue du site cardiolife.tn. */
+const ALL_SECTIONS = [
+  { label: 'Ventes', items: [
+    { icon: FileSignature, label: 'Devis',     to: '/devis',     module: 'billing' },
+    { icon: Receipt,       label: 'Factures',  to: '/factures',  module: 'billing' },
+    { icon: Truck,         label: 'Livraisons', to: '/livraisons', module: 'billing' },
+    { icon: Sparkles,      label: 'Prospects', to: '/prospects', module: 'billing' },
+  ] },
+  { label: 'E-commerce', items: [
+    { icon: ShoppingBag, label: 'Produits',   to: '/commerce/produits',   module: 'commerce' },
+    { icon: FolderTree,  label: 'Catégories', to: '/commerce/categories', module: 'commerce' },
+  ] },
 ]
 
 const ALL_BOTTOM = [
@@ -64,6 +80,9 @@ export default function Sidebar() {
   }, [user, role])
 
   const navItems    = filterByAccess(ALL_NAV,    user)
+  const sections    = ALL_SECTIONS
+    .map(s => ({ ...s, items: filterByAccess(s.items, user) }))
+    .filter(s => s.items.length)
   const bottomItems = filterByAccess(ALL_BOTTOM, user)
 
   const cls = [
@@ -116,6 +135,29 @@ export default function Sidebar() {
             </NavLink>
           )
         })}
+
+        {sections.map(section => (
+          <div key={section.label} className="sidebar-section">
+            {isCompact
+              ? <div className="sidebar-section-sep" />
+              : <p className="sidebar-section-label sidebar-section-label--spaced">{section.label}</p>}
+            {section.items.map(item => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  data-label={item.label}
+                  onClick={closeMobile}
+                  className={({ isActive }) => `sidebar-item${isActive ? ' sidebar-item--active' : ''}`}
+                >
+                  <span className="sidebar-item-icon"><Icon size={16} strokeWidth={1.8} /></span>
+                  <span className="sidebar-item-label">{item.label}</span>
+                </NavLink>
+              )
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* Bas : paramètres + toggle compact */}

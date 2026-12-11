@@ -10,7 +10,7 @@ const PUBLIC_PRODUCT_FIELDS = [
   'category',
   'deviceMode',
   'salePrice',
-  'supplier',
+  // Pas le fournisseur : c'est une information commerciale interne.
   'images',
   'webCard',
   'createdAt',
@@ -18,12 +18,11 @@ const PUBLIC_PRODUCT_FIELDS = [
 ].join(' ')
 
 async function getAll(req, res) {
-  const { category, brand, supplier, search, page = 1, limit = 20 } = req.query
+  const { category, brand, search, page = 1, limit = 20 } = req.query
 
   const filter = { isActive: true, listedOnWebsite: { $ne: false } }
   if (category) filter.category = category
   if (brand?.trim()) filter.brand = accentRegex(brand)
-  if (supplier?.trim()) filter.supplier = accentRegex(supplier)
 
   const q = search?.trim() || ''
   if (q) {
@@ -32,7 +31,6 @@ async function getAll(req, res) {
       { name: re },
       { reference: re },
       { brand: re },
-      { supplier: re },
     ]
   }
 

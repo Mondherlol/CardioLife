@@ -573,6 +573,20 @@ button {
   margin-top: 0;
 }
 
+/* Deuxième section du menu (E-commerce) : un peu d'air au-dessus. */
+.sidebar-section { display: contents; }
+
+.sidebar-section-label--spaced {
+  margin-top: 18px;
+}
+
+/* En menu réduit, les libellés disparaissent : un trait sépare les sections. */
+.sidebar-section-sep {
+  height: 1px;
+  margin: 10px 8px;
+  background: var(--border);
+}
+
 .sidebar-item {
   display: flex;
   align-items: center;

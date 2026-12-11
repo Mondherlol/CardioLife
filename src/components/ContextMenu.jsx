@@ -32,12 +32,17 @@ export default function ContextMenu({ x, y, items, title, onClose }) {
     // ferment le menu : sa position n'aurait plus de sens.
     function onPointer(e) { if (!ref.current?.contains(e.target)) onClose() }
 
-    document.addEventListener('keydown', onKey)
-    document.addEventListener('mousedown', onPointer)
-    document.addEventListener('contextmenu', onPointer)
-    window.addEventListener('resize', onClose)
-    window.addEventListener('scroll', onClose, true)
+    // Écoute posée au tour suivant : le clic droit qui vient d'ouvrir le menu
+    // remonte encore jusqu'au document et le refermerait aussitôt.
+    const timer = setTimeout(() => {
+      document.addEventListener('keydown', onKey)
+      document.addEventListener('mousedown', onPointer)
+      document.addEventListener('contextmenu', onPointer)
+      window.addEventListener('resize', onClose)
+      window.addEventListener('scroll', onClose, true)
+    }, 0)
     return () => {
+      clearTimeout(timer)
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('mousedown', onPointer)
       document.removeEventListener('contextmenu', onPointer)

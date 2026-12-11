@@ -4,7 +4,7 @@ import {
   KeyRound, Power, X, Eye, EyeOff, ShieldOff,
   CheckCircle2, AlertTriangle, HardDrive, Save, Boxes,
   ChevronUp, ChevronDown, Wrench, Building2, Upload, RotateCcw,
-  Download, DatabaseBackup,
+  Download, DatabaseBackup, Receipt,
 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { useAuth } from '../context/AuthContext'
@@ -27,12 +27,15 @@ import {
 import { categoryIcon } from '../constants/categoryIcons'
 import CategoryModal from '../components/CategoryModal'
 import DevFixPanel from '../components/DevFixPanel'
+import BillingSettingsPanel from '../components/billing/BillingSettingsPanel'
 
 /* ─── Constants ─────────────────────────────────────────────── */
 
 const TABS = [
   { id: 'systeme',       label: 'Système',            icon: Monitor },
   { id: 'societe',       label: 'Société',            icon: Building2 },
+  // Taux, timbre, numérotation : réglages réservés aux administrateurs.
+  { id: 'facturation',   label: 'Facturation',        icon: Receipt, adminOnly: true },
   { id: 'utilisateurs',  label: 'Utilisateurs',       icon: Users },
   { id: 'categories',    label: 'Catégories produits', icon: Boxes },
   { id: 'autres',        label: 'Autres',             icon: MoreHorizontal },
@@ -62,6 +65,8 @@ const ACCESS_TOGGLES = [
   { label: 'Clients',          keys: ['canManageClients'] },
   { label: 'Stock & Produits', keys: ['canViewStock'], editKey: 'canManageStock' },
   { label: 'Contrats',         keys: ['canManageContracts'] },
+  { label: 'Facturation',      keys: ['canViewBilling'], editKey: 'canManageBilling' },
+  { label: 'E-commerce',       keys: ['canViewCommerce'], editKey: 'canManageCommerce' },
   { label: 'Maintenance',      keys: ['canManageInterventions', 'canManageDevices', 'canManageFormations'] },
   { label: 'Planning',         keys: ['canAccessPlanning'] },
   { label: 'Documents',        keys: ['canAccessDocuments'] },
@@ -1376,7 +1381,8 @@ export default function SettingsPage() {
     <div className="sp-root">
       <nav className="sp-nav">
         <p className="sp-nav-section">Paramètres</p>
-        {TABS.filter(t => !t.superAdminOnly || currentUser?.role === 'superadmin').map(tab => {
+        {TABS.filter(t => (!t.superAdminOnly || currentUser?.role === 'superadmin')
+          && (!t.adminOnly || isAdmin(currentUser))).map(tab => {
           const Icon = tab.icon
           return (
             <button
@@ -1394,6 +1400,7 @@ export default function SettingsPage() {
       <div className="sp-content">
         {activeTab === 'systeme'      && <SystemeTab />}
         {activeTab === 'societe'      && <SocieteTab />}
+        {activeTab === 'facturation' && isAdmin(currentUser) && <BillingSettingsPanel />}
         {activeTab === 'utilisateurs' && <UtilisateursTab currentUser={currentUser} />}
         {activeTab === 'categories'   && <CategoriesTab />}
         {activeTab === 'autres'       && <AutresTab currentUser={currentUser} />}
