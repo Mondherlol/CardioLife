@@ -116,9 +116,19 @@ const clientContext = handle(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Client introuvable.' })
   const [client, sites] = await Promise.all([
     Client.findById(req.params.id).select('name address billing contacts prospect createdAt').lean(),
-    Site.find({ client: req.params.id, isActive: { $ne: false } }).select('name address contacts').sort({ name: 1 }).lean(),
+    // Le parc de chaque site : ses DAE se citent dans les lignes (« Formation sur le DAE … N° … »).
+    Site.find({ client: req.params.id, isActive: { $ne: false } })
+      .select('name address contacts deas._id deas.deviceType deas.serialNumber deas.location deas.status deas.product')
+      .populate('deas.product', 'name')
+      .sort({ name: 1 }).lean(),
   ])
   if (!client) return res.status(404).json({ message: 'Client introuvable.' })
+  sites.forEach(s => {
+    s.deas = (s.deas || []).map(d => ({
+      _id: d._id, model: d.product?.name || d.deviceType || 'DAE',
+      serialNumber: d.serialNumber || '', location: d.location || '', status: d.status || 'installe',
+    }))
+  })
   res.json({ client, sites })
 })
 

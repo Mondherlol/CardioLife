@@ -1579,7 +1579,8 @@ async function saveBon(req, res) {
     if (!canWriteFiche(req.user, intervention)) {
       return res.status(403).json({ message: 'Accès refusé.' })
     }
-    if (!ensureStarted(intervention, res)) return
+    /* Pas de « démarrez d'abord » ici : le bon se prépare avant la tournée
+       (référence, natures), il ne touche pas à la checklist. */
 
     try {
       applyBon(intervention, req.body)

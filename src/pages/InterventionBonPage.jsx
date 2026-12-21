@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { Download, Plus, Printer, RotateCcw, Undo2, X } from 'lucide-react'
 import { toast } from 'react-toastify'
@@ -84,7 +84,11 @@ function Lines({ text, className }) {
  * (bon imprimé d'avance pour la tournée) n'en a pas, on prend alors les DAE
  * qu'elle vise — l'appareil désigné, sinon tout le parc du site.
  */
-export function bonLines(iv, natures, custom = {}, removed = []) {
+export function bonLines(iv, bon) {
+  const natures = bon?.natures || []
+  const custom  = bon?.custom  || {}
+  const removed = bon?.removed || []
+  const qtys    = bon?.qtys    || {}
   const snap = iv.installationSnap || {}
   const siteDeas = iv.siteDeas || []
   // Installation : les appareils de la pose, pas tout le parc du site.
@@ -137,15 +141,21 @@ export function bonLines(iv, natures, custom = {}, removed = []) {
   /* Une ligne par nature et par appareil. Le texte proposé se remplace à la
      main quand le libellé type ne colle pas à ce qui a été fait ; une ligne
      sans objet (une seule formation pour trois DAE) se retire — `off`, elle
-     reste à l'écran pour être rétablie mais n'est pas imprimée. */
-  return designations.flatMap(n => devices.map(d => {
+     reste à l'écran pour être rétablie mais n'est pas imprimée. La quantité
+     (1 par défaut) se corrige ligne à ligne. */
+  const proposed = designations.flatMap(n => devices.map(d => {
     const key  = `${n.id}|${d.key}`
     const auto = `${n.text} ${d.model}`
+    const qtyInput = qtys[key] ?? '1'
     return {
       key, auto, text: custom[key]?.trim() ? custom[key] : auto,
+      qty: qtyOf(qtyInput), qtyInput,
       model: d.model, serial: d.serial, off: removed.includes(key),
     }
   }))
+  // Lignes ajoutées à la main, imprimées après les lignes proposées.
+  const extras = freeBonLines(bon?.extras).map(l => ({ ...l, key: `x${l.key}` }))
+  return [...proposed, ...extras]
 }
 
 /**
@@ -234,9 +244,9 @@ export default function InterventionBonPage({ source = 'intervention' }) {
     src.load(id)
       .then(data => {
         const saved = initialBon(data)
-        /* L'onglet a pu être déchargé pendant qu'on allait vérifier une
-           information ailleurs : la saisie en cours repart du brouillon. */
-        const draft = loadDraft(source, id)
+        /* Une saisie qui n'avait pas pu partir au serveur (réseau coupé) repart
+           du brouillon local — sauf si le bon a été modifié ailleurs depuis. */
+        const draft = loadDraft(source, id, saved)
         setIv(data)
         setSavedBon(saved)
         setBon(draft || saved)
@@ -247,10 +257,39 @@ export default function InterventionBonPage({ source = 'intervention' }) {
 
   const dirty = Boolean(bon && savedBon) && JSON.stringify(bon) !== JSON.stringify(savedBon)
 
-  // Chaque frappe part dans le brouillon ; il s'efface une fois enregistré.
+  // Filet local : gardé tant que la saisie n'est pas arrivée au serveur.
   useEffect(() => {
     if (bon && savedBon) syncDraft(source, id, bon, savedBon)
   }, [bon, savedBon, source, id])
+
+  /* Sauvegarde automatique sur le serveur, une seconde après la dernière
+     frappe : un collègue qui ouvre le bon voit la même chose. L'archivage du
+     PDF reste au bouton « Enregistrer », à l'impression et au téléchargement. */
+  const [autoState, setAutoState] = useState('idle') // idle | saving | saved | error
+  const [autoError, setAutoError] = useState('')
+  // Saisie sur laquelle la sauvegarde a échoué : on réessaie à la frappe suivante, pas en boucle.
+  const failedOn = useRef(null)
+  useEffect(() => {
+    // Une sauvegarde à la fois : la suivante part quand celle-ci revient.
+    if (!dirty || saving || !iv || autoState === 'saving' || failedOn.current === bon) return
+    const snapshot = bon
+    const t = setTimeout(async () => {
+      setAutoState('saving')
+      try {
+        const ls = iv.free ? freeBonLines(snapshot.lignes) : bonLines(iv, snapshot)
+        await src.save(id, bonPayload(snapshot, ls))
+        setSavedBon(snapshot)
+        setRestored(false)
+        setAutoState('saved')
+        setAutoError('')
+      } catch (err) {
+        setAutoState('error')
+        setAutoError(err.message || 'Sauvegarde impossible.')
+        failedOn.current = snapshot
+      }
+    }, 1000)
+    return () => clearTimeout(t)
+  }, [bon, dirty, saving, iv, id, src, autoState])
 
   // Fermer l'onglet avec une saisie non enregistrée : le navigateur demande confirmation.
   useEffect(() => {
@@ -348,7 +387,7 @@ export default function InterventionBonPage({ source = 'intervention' }) {
   if (error) return <div style={{ padding: 40, fontFamily: 'sans-serif' }}>{src.notFound}</div>
   if (!iv || !bon) return <div style={{ padding: 40, fontFamily: 'sans-serif' }}>Chargement…</div>
 
-  const lines = iv.free ? freeBonLines(bon.lignes) : bonLines(iv, bon.natures, bon.custom, bon.removed)
+  const lines = iv.free ? freeBonLines(bon.lignes) : bonLines(iv, bon)
 
   return (
     <div className="bi-wrap">
@@ -356,7 +395,7 @@ export default function InterventionBonPage({ source = 'intervention' }) {
       <div className="bi-bar no-print">
         {restored && dirty && (
           <div className="bi-draft-note">
-            Vos modifications non enregistrées ont été restaurées.
+            Des modifications qui n'avaient pas pu être envoyées ont été restaurées.
             <button type="button" className="bi-draft-discard" onClick={discardDraft}>
               Revenir à la version enregistrée
             </button>
@@ -368,9 +407,17 @@ export default function InterventionBonPage({ source = 'intervention' }) {
           : <BonFields value={bon} onChange={setBon} lines={lines} />}
 
         <div className="bi-bar-actions">
-          <button className={`btn ${dirty ? 'btn--primary' : 'btn--ghost'}`} onClick={save} disabled={saving}
-            title={dirty ? 'Modifications non enregistrées' : undefined}>
-            {saving ? <span className="login-btn-spinner" /> : (dirty ? 'Enregistrer •' : 'Enregistrer')}
+          <span className={`bi-autosave bi-autosave--${dirty && autoState !== 'error' ? 'saving' : autoState}`}
+            title={autoState === 'error' ? autoError : undefined}>
+            {autoState === 'error'
+              ? 'Non sauvegardé — gardé sur cet appareil'
+              : dirty || autoState === 'saving'
+                ? 'Sauvegarde…'
+                : autoState === 'saved' ? 'Sauvegardé ✓' : 'À jour'}
+          </span>
+          <button className="btn btn--ghost" onClick={save} disabled={saving}
+            title="Enregistre et range le PDF dans les documents du client">
+            {saving ? <span className="login-btn-spinner" /> : 'Enregistrer'}
           </button>
           <button className="btn btn--ghost" onClick={print} disabled={printing}>
             {printing ? <span className="login-btn-spinner" /> : <><Printer size={14} /> Imprimer</>}
@@ -382,7 +429,7 @@ export default function InterventionBonPage({ source = 'intervention' }) {
       </div>
 
       <BonDocument iv={iv} company={company} reference={bon.ref} bc={bon.bc}
-        signer={bon.signer} lines={lines} />
+        signer={bon.signer} lines={lines} onEdit={lineEditor(setBon)} />
     </div>
   )
 }
@@ -390,14 +437,15 @@ export default function InterventionBonPage({ source = 'intervention' }) {
 /** Réglages du bon tels qu'enregistrés, ou proposés pour une visite neuve. */
 export function initialBon(iv) {
   if (iv.free) {
-    const saved = iv.bon?.lignes || []
+    const saved = iv.bon?.lignes
     return {
       ref:    iv.bon?.reference || '',
       bc:     iv.bon?.bonCommande || '',
       signer: iv.bon?.signataire || '',
-      // Bon neuf : une ligne reprenant le titre du rendez-vous, à retoucher.
-      lignes: saved.length
-        ? saved.map(l => ({ qty: String(l.qty ?? 1), label: l.label || '' }))
+      /* Bon neuf : une ligne reprenant le titre du rendez-vous, à retoucher.
+         Un bon enregistré sans ligne le reste : elles ont été retirées exprès. */
+      lignes: Array.isArray(saved)
+        ? editableLines(saved)
         : [{ qty: '1', label: iv.objet || '' }],
     }
   }
@@ -411,7 +459,23 @@ export function initialBon(iv) {
     custom:  iv.bon?.designations || {},
     // Lignes retirées du bon, mêmes clés.
     removed: iv.bon?.retirees || [],
+    // Quantités retouchées, mêmes clés, en texte tel que saisi.
+    qtys:    Object.fromEntries(Object.entries(iv.bon?.quantites || {}).map(([k, v]) => [k, String(v)])),
+    // Lignes ajoutées à la main (quantité + libellé).
+    extras:  editableLines(iv.bon?.lignes || []),
   }
+}
+
+/* Lignes enregistrées remises en champs de saisie. */
+function editableLines(lignes) {
+  return lignes.map(l => ({ qty: String(l.qty ?? 1), label: l.label || '' }))
+}
+
+/* Lignes libres envoyées au serveur : celles qui ont un libellé. */
+function payloadLines(lignes = []) {
+  return lignes
+    .filter(l => l.label.trim())
+    .map(l => ({ qty: qtyOf(l.qty), label: l.label.trim() }))
 }
 
 /**
@@ -423,17 +487,20 @@ export function bonPayload(bon, lines) {
   if (bon.lignes) {
     return {
       reference: bon.ref, bonCommande: bon.bc, signataire: bon.signer,
-      lignes: bon.lignes
-        .filter(l => l.label.trim())
-        .map(l => ({ qty: qtyOf(l.qty), label: l.label.trim() })),
+      lignes: payloadLines(bon.lignes),
     }
   }
-  const autoOf = Object.fromEntries(lines.map(l => [l.key, l.auto]))
+  const autoOf = Object.fromEntries(lines.filter(l => !l.free).map(l => [l.key, l.auto]))
   const designations = Object.fromEntries(Object.entries(bon.custom || {})
     .filter(([k, v]) => autoOf[k] !== undefined && v.trim() && v.trim() !== autoOf[k]))
+  const quantites = Object.fromEntries(Object.entries(bon.qtys || {})
+    .filter(([k]) => autoOf[k] !== undefined)
+    .map(([k, v]) => [k, qtyOf(v)])
+    .filter(([, n]) => n !== 1))
   return {
     reference: bon.ref, bonCommande: bon.bc, nature: bon.natures,
     signataire: bon.signer, designations, retirees: bon.removed || [],
+    quantites, lignes: payloadLines(bon.extras),
   }
 }
 
@@ -456,11 +523,6 @@ export function freeBonLines(lignes = []) {
  */
 export function FreeBonFields({ value, onChange }) {
   const set = (k, v) => onChange(cur => ({ ...cur, [k]: v }))
-  const setLine = (i, k, v) => onChange(cur => ({
-    ...cur, lignes: cur.lignes.map((l, j) => (j === i ? { ...l, [k]: v } : l)),
-  }))
-  const addLine = () => onChange(cur => ({ ...cur, lignes: [...cur.lignes, { qty: '1', label: '' }] }))
-  const removeLine = i => onChange(cur => ({ ...cur, lignes: cur.lignes.filter((_, j) => j !== i) }))
 
   return (
     <>
@@ -486,27 +548,42 @@ export function FreeBonFields({ value, onChange }) {
       <div className="bi-bar-group bi-bar-group--full">
         <span className="bi-bar-label">Lignes du bon</span>
         <div className="bi-desi-edit">
-          {value.lignes.map((l, i) => (
-            <div key={i} className="bi-desi-edit-row">
-              <input className="form-input form-input--plain bi-free-qty" inputMode="decimal"
-                value={l.qty} onChange={e => setLine(i, 'qty', e.target.value)}
-                placeholder="Qté" aria-label="Quantité" />
-              <textarea className="form-input form-input--plain" rows={2}
-                value={l.label} onChange={e => setLine(i, 'label', e.target.value)}
-                placeholder="Libellé" aria-label="Libellé" />
-              <button type="button" className="btn btn--ghost btn--sm"
-                title={value.lignes.length > 1 ? 'Retirer cette ligne' : 'Le bon doit garder au moins une ligne'}
-                disabled={value.lignes.length <= 1} onClick={() => removeLine(i)}>
-                <X size={13} />
-              </button>
-            </div>
-          ))}
-          <div>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={addLine}>
-              <Plus size={13} /> Ajouter une ligne
-            </button>
-          </div>
+          <EditableLines rows={value.lignes} onChange={fn => onChange(cur => ({ ...cur, lignes: fn(cur.lignes) }))} />
         </div>
+      </div>
+    </>
+  )
+}
+
+/**
+ * Lignes saisies à la main (quantité + libellé) : tout le bon d'un rendez-vous
+ * « autre », et les ajouts sur les autres bons. Chacune se modifie et se
+ * retire librement.
+ */
+function EditableLines({ rows = [], onChange }) {
+  const setLine = (i, k, v) => onChange(ls => ls.map((l, j) => (j === i ? { ...l, [k]: v } : l)))
+  const addLine = () => onChange(ls => [...(ls || []), { qty: '1', label: '' }])
+  const removeLine = i => onChange(ls => ls.filter((_, j) => j !== i))
+  return (
+    <>
+      {rows.map((l, i) => (
+        <div key={i} className="bi-desi-edit-row">
+          <input className="form-input form-input--plain bi-free-qty" inputMode="decimal"
+            value={l.qty} onChange={e => setLine(i, 'qty', e.target.value)}
+            placeholder="Qté" aria-label="Quantité" />
+          <textarea className="form-input form-input--plain" rows={2}
+            value={l.label} onChange={e => setLine(i, 'label', e.target.value)}
+            placeholder="Libellé" aria-label="Libellé" />
+          <button type="button" className="btn btn--ghost btn--sm"
+            title="Retirer cette ligne" onClick={() => removeLine(i)}>
+            <X size={13} />
+          </button>
+        </div>
+      ))}
+      <div>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={addLine}>
+          <Plus size={13} /> Ajouter une ligne
+        </button>
       </div>
     </>
   )
@@ -538,8 +615,7 @@ export function BonFields({ value, onChange, lines }) {
     const removed = cur.removed || []
     return { ...cur, removed: removed.includes(key) ? removed.filter(k => k !== key) : [...removed, key] }
   })
-  // Un bon garde au moins une ligne.
-  const activeCount = lines.filter(l => !l.off).length
+  const setQty = (key, v) => onChange(cur => ({ ...cur, qtys: { ...(cur.qtys || {}), [key]: v } }))
   const toggleNature = nid => onChange(cur => ({
     ...cur,
     natures: cur.natures.includes(nid) ? cur.natures.filter(n => n !== nid) : [...cur.natures, nid],
@@ -584,11 +660,11 @@ export function BonFields({ value, onChange, lines }) {
       <div className="bi-bar-group bi-bar-group--full">
         <span className="bi-bar-label">Désignation</span>
         <div className="bi-desi-edit">
-          {lines.map(l => {
+          {lines.filter(l => !l.free).map(l => {
             const edited = l.text !== l.auto
             if (l.off) return (
               <div key={l.key} className="bi-desi-edit-row bi-desi-edit-row--off">
-                <span className="bi-desi-off-text">{l.text}</span>
+                <span className="bi-desi-off-text">{l.qtyInput !== '1' ? `${l.qty} × ` : ''}{l.text}</span>
                 <button type="button" className="btn btn--ghost btn--sm"
                   title="Remettre cette ligne sur le bon" onClick={() => toggleLine(l.key)}>
                   <Undo2 size={13} /> Rétablir
@@ -597,12 +673,14 @@ export function BonFields({ value, onChange, lines }) {
             )
             return (
               <div key={l.key} className="bi-desi-edit-row">
+                <input className="form-input form-input--plain bi-free-qty" inputMode="decimal"
+                  value={l.qtyInput} onChange={e => setQty(l.key, e.target.value)}
+                  placeholder="Qté" aria-label="Quantité" />
                 <textarea className="form-input form-input--plain" rows={2}
                   value={l.text}
                   onChange={e => setCustom(c => ({ ...c, [l.key]: e.target.value }))} />
                 <button type="button" className="btn btn--ghost btn--sm"
-                  title={activeCount > 1 ? 'Retirer cette ligne du bon' : 'Le bon doit garder au moins une ligne'}
-                  disabled={activeCount <= 1} onClick={() => toggleLine(l.key)}>
+                  title="Retirer cette ligne du bon" onClick={() => toggleLine(l.key)}>
                   <X size={13} />
                 </button>
                 {edited && (
@@ -615,6 +693,9 @@ export function BonFields({ value, onChange, lines }) {
               </div>
             )
           })}
+          {/* Ajouts libres : une pièce remplacée, un déplacement… */}
+          <EditableLines rows={value.extras || []}
+            onChange={fn => onChange(cur => ({ ...cur, extras: fn(cur.extras || []) }))} />
         </div>
       </div>
     </>
@@ -625,7 +706,76 @@ export function BonFields({ value, onChange, lines }) {
  * Le document lui-même, sans la barre de réglages : partagé par la page d'un
  * bon et par l'impression groupée de la semaine.
  */
-export function BonDocument({ iv, company, reference, bc, signer, lines }) {
+/**
+ * Cellule du tableau modifiable sur place : un double-clic l'ouvre, Entrée
+ * (Ctrl+Entrée pour un texte sur plusieurs lignes) ou un clic ailleurs
+ * valide, Échap annule.
+ */
+function InlineEdit({ value, display, enabled, onCommit, multiline, small, className }) {
+  const [draft, setDraft] = useState(null)
+  if (!enabled) return <div className={className}>{display}</div>
+  if (draft === null) {
+    return (
+      <div className={`${className || ''} bi-inline`} title="Double-cliquer pour modifier"
+        onDoubleClick={() => setDraft(String(value ?? ''))}>
+        {display}
+      </div>
+    )
+  }
+  const commit = () => { onCommit(draft); setDraft(null) }
+  const onKeyDown = e => {
+    if (e.key === 'Escape') { e.preventDefault(); setDraft(null) }
+    if (e.key === 'Enter' && (!multiline || e.ctrlKey || e.metaKey)) { e.preventDefault(); commit() }
+  }
+  const Tag = multiline ? 'textarea' : 'input'
+  return (
+    <Tag autoFocus className={`bi-inline-input${small ? ' bi-inline-input--sm' : ''}`}
+      rows={multiline ? 3 : undefined} inputMode={small ? 'decimal' : undefined}
+      value={draft} onChange={e => setDraft(e.target.value)}
+      onBlur={commit} onKeyDown={onKeyDown}
+      onFocus={e => e.target.select()} />
+  )
+}
+
+/**
+ * Modifications faites depuis l'aperçu (double-clic), traduites dans les
+ * réglages du bon : la ligne proposée, ajoutée ou libre visée par sa clé.
+ */
+export function lineEditor(setBon) {
+  // Ligne saisie à la main : `l3` (bon libre) ou `xl3` (ajout sur un autre bon).
+  const manual = key => {
+    const m = /^(x?)l(\d+)$/.exec(key)
+    return m && { list: m[1] ? 'extras' : 'lignes', i: Number(m[2]) }
+  }
+  const patchManual = (ref, fn) => setBon(cur => ({
+    ...cur, [ref.list]: fn(cur[ref.list] || []),
+  }))
+  return {
+    qty: (l, v) => {
+      const ref = manual(l.key)
+      if (ref) return patchManual(ref, ls => ls.map((x, j) => (j === ref.i ? { ...x, qty: v } : x)))
+      setBon(cur => ({ ...cur, qtys: { ...(cur.qtys || {}), [l.key]: v } }))
+    },
+    text: (l, v) => {
+      const ref = manual(l.key)
+      if (ref) return patchManual(ref, ls => ls.map((x, j) => (j === ref.i ? { ...x, label: v } : x)))
+      // Vide : retour au libellé proposé.
+      setBon(cur => {
+        const custom = { ...(cur.custom || {}) }
+        if (v.trim()) custom[l.key] = v
+        else delete custom[l.key]
+        return { ...cur, custom }
+      })
+    },
+    remove: l => {
+      const ref = manual(l.key)
+      if (ref) return patchManual(ref, ls => ls.filter((_, j) => j !== ref.i))
+      setBon(cur => ({ ...cur, removed: [...new Set([...(cur.removed || []), l.key])] }))
+    },
+  }
+}
+
+export function BonDocument({ iv, company, reference, bc, signer, lines, onEdit }) {
   const id         = String(iv._id)
   const dateVisite = iv.completedDate || iv.scheduledDate
   const site       = iv.siteName || iv.site?.name
@@ -699,10 +849,20 @@ export function BonDocument({ iv, company, reference, bc, signer, lines }) {
         </thead>
         <tbody>
           {lines.filter(l => !l.off).map(l => (
-            <tr key={l.key}>
-              <td className="bi-col-qty">{l.qty ?? 1}</td>
-              <td>
-                <div className="bi-desi">{l.text}</div>
+            <tr key={l.key} className={onEdit ? 'bi-row--editable' : undefined}>
+              <td className="bi-col-qty">
+                <InlineEdit value={l.qtyInput ?? String(l.qty ?? 1)} display={l.qty ?? 1}
+                  enabled={Boolean(onEdit)} small onCommit={v => onEdit.qty(l, v)} />
+              </td>
+              <td className="bi-col-desi">
+                <InlineEdit value={l.text} display={l.text} className="bi-desi" multiline
+                  enabled={Boolean(onEdit)} onCommit={v => onEdit.text(l, v)} />
+                {onEdit && (
+                  <button type="button" className="bi-row-remove no-print"
+                    title="Retirer cette ligne du bon" onClick={() => onEdit.remove(l)}>
+                    <X size={12} />
+                  </button>
+                )}
                 {/* Modèle et n° de série toujours imprimés, même si la
                     désignation a été retouchée. Un n° inconnu laisse une
                     ligne à compléter à la main sur place. Une ligne libre

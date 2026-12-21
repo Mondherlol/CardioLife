@@ -17,6 +17,13 @@ const createValidation = [
   body('underContract')
     .optional()
     .isBoolean().withMessage('Statut de contrat invalide.'),
+  // Facturation : les mêmes champs que ceux qu'édite le devis / la facture.
+  body('billing.email')
+    .optional({ checkFalsy: true })
+    .isEmail().withMessage('Email de facturation invalide.'),
+  body('billing.paymentDays')
+    .optional({ nullable: true, checkFalsy: true })
+    .isInt({ min: 0, max: 365 }).withMessage('Délai de paiement invalide.'),
 ]
 
 router.use(protect)

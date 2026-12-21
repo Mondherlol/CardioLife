@@ -506,9 +506,8 @@ export default function FormationModal({
     const end = new Date(start.getTime() + (Number(form.duration) || 120) * 60000)
 
     const named = participants.filter(p => p.name?.trim())
-    if (form.stage === 'livre' && !contact.email) {
-      return setError('Indiquez l\'email du destinataire avant de marquer les attestations livrées.')
-    }
+    /* Pas d'email exigé pour « Livré » : les attestations se remettent aussi en
+       main propre ou par un autre canal. */
 
     const base = {
       ...stagePayload(form.stage),

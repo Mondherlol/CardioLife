@@ -81,6 +81,12 @@ const formationSchema = new mongoose.Schema({
     signedAt:     Date,
     designations: { type: Map, of: String, default: undefined },
     retirees:     { type: [String], default: undefined },
+    // Quantités retouchées et lignes ajoutées : comme le bon d'une intervention.
+    quantites:    { type: Map, of: Number, default: undefined },
+    lignes:       {
+      type: [{ _id: false, qty: { type: Number, min: 0 }, label: { type: String, trim: true } }],
+      default: undefined,
+    },
   },
   /* Visite (contrôle, intervention) que cette séance accompagne. Le lien vit
      aussi côté visite (`Intervention.formation.formation`). */

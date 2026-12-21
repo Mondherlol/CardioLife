@@ -225,6 +225,13 @@ const interventionSchema = new Schema({
     designations: { type: Map, of: String, default: undefined },
     // Lignes proposées mais retirées du bon (mêmes clés que `designations`).
     retirees:     { type: [String], default: undefined },
+    // Quantités retouchées, mêmes clés. Une ligne absente vaut 1.
+    quantites:    { type: Map, of: Number, default: undefined },
+    // Lignes ajoutées à la main (quantité + libellé), imprimées après les autres.
+    lignes:       {
+      type: [{ _id: false, qty: { type: Number, min: 0 }, label: { type: String, trim: true } }],
+      default: undefined,
+    },
   },
 
   /* Rapport PDF rangé dans les documents du client à la clôture. Une

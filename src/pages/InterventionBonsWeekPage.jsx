@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   ChevronLeft, ChevronRight, Printer, Save, Hash, ExternalLink, CheckSquare, Square,
@@ -10,7 +10,7 @@ import { localDateStr } from '../lib/appointmentConstants'
 import { loadDraft, syncDraft } from '../lib/bonDraft'
 import { bonPdfBlob, printBlob } from '../lib/bonPdf'
 import {
-  BonDocument, BonFields, BonTitleReminder, FALLBACK_COMPANY, bonLines, bonPayload, initialBon,
+  BonDocument, BonFields, BonTitleReminder, FALLBACK_COMPANY, bonLines, bonPayload, initialBon, lineEditor,
 } from './InterventionBonPage'
 
 /** Lundi de la semaine de `d`, à minuit. */
@@ -96,13 +96,13 @@ export default function InterventionBonsWeekPage() {
           || String(a.clientName || '').localeCompare(String(b.clientName || '')))
         const init = Object.fromEntries(sorted.map(iv => [iv._id, initialBon(iv)]))
         /* Onglet déchargé puis rechargé : chaque bon reprend sa saisie en cours. */
-        const drafts = Object.fromEntries(sorted.map(iv => [iv._id, loadDraft('intervention', iv._id) || init[iv._id]]))
+        const drafts = Object.fromEntries(sorted.map(iv => [iv._id, loadDraft('intervention', iv._id, init[iv._id]) || init[iv._id]]))
         const restored = sorted.filter(iv => drafts[iv._id] !== init[iv._id]).length
         setItems(sorted)
         setBons(drafts)
         setSavedBons(init)
         if (restored) {
-          toast.info(`${restored} bon${restored > 1 ? 's' : ''} : modifications non enregistrées restaurées.`)
+          toast.info(`${restored} bon${restored > 1 ? 's' : ''} : modifications non envoyées restaurées.`)
         }
         setSelected(sorted[0]?._id || null)
       })
@@ -191,15 +191,35 @@ export default function InterventionBonsWeekPage() {
       return next
     })
     setStartRef(formatRef(p, p.n + targets.length))
-    toast.success(`${targets.length} référence${targets.length > 1 ? 's' : ''} attribuée${targets.length > 1 ? 's' : ''} — pensez à enregistrer.`)
+    toast.success(`${targets.length} référence${targets.length > 1 ? 's' : ''} attribuée${targets.length > 1 ? "s" : ""}.`)
   }
 
-  async function saveIds(ids) {
+  /* Sauvegarde automatique sur le serveur, une seconde après la dernière
+     frappe : un collègue qui ouvre ces bons voit la même chose. Un échec
+     garde la saisie sur cet appareil et réessaie à la frappe suivante. */
+  const [autoSaving, setAutoSaving] = useState(false)
+  const [autoFailed, setAutoFailed] = useState(false)
+  // Saisie sur laquelle la dernière sauvegarde a échoué : pas de nouvel essai en boucle.
+  const failedOn = useRef(null)
+  useEffect(() => {
+    if (!dirtyIds.length || saving || autoSaving || failedOn.current === bons) return
+    const t = setTimeout(async () => {
+      setAutoSaving(true)
+      const ok = await saveIds(dirtyIds, { silent: true })
+      setAutoFailed(!ok)
+      failedOn.current = ok ? null : bons
+      setAutoSaving(false)
+    }, 1000)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bons, saving, autoSaving])
+
+  async function saveIds(ids, { silent = false } = {}) {
     if (!ids.length) return true
-    setSaving(true)
+    if (!silent) setSaving(true)
     const byId = Object.fromEntries((items || []).map(iv => [iv._id, iv]))
     const results = await Promise.allSettled(ids.map(id => {
-      const lines = bonLines(byId[id], bons[id].natures, bons[id].custom, bons[id].removed)
+      const lines = bonLines(byId[id], bons[id])
       return saveBon(id, bonPayload(bons[id], lines)).then(() => id)
     }))
     const ok = results.filter(r => r.status === 'fulfilled').map(r => r.value)
@@ -208,6 +228,7 @@ export default function InterventionBonsWeekPage() {
       ok.forEach(id => { next[id] = bons[id] })
       return next
     })
+    if (silent) return ok.length === ids.length
     setSaving(false)
     const failed = ids.length - ok.length
     if (failed) toast.error(`${failed} bon${failed > 1 ? 's' : ''} non enregistré${failed > 1 ? 's' : ''}.`)
@@ -297,6 +318,11 @@ export default function InterventionBonsWeekPage() {
             </button>
           </div>
 
+          <span className={`bi-autosave bi-autosave--${autoFailed ? 'error' : dirtyIds.length ? 'saving' : 'saved'}`}>
+            {autoFailed
+              ? 'Non sauvegardé — gardé sur cet appareil'
+              : dirtyIds.length ? 'Sauvegarde…' : 'Tout est sauvegardé'}
+          </span>
           <button className="btn btn--ghost" onClick={() => saveIds(dirtyIds)}
             disabled={saving || !dirtyIds.length}>
             {saving ? <span className="login-btn-spinner" /> : <Save size={14} />}
@@ -360,7 +386,7 @@ export default function InterventionBonsWeekPage() {
           {/* ── Bon sélectionné : réglages puis aperçu ── */}
           {current && bons[current._id] && (() => {
             const value = bons[current._id]
-            const lines = bonLines(current, value.natures, value.custom, value.removed)
+            const lines = bonLines(current, value)
             return (
               <section className="bw-editor">
                 <div className="bw-editor-head">
@@ -396,7 +422,8 @@ export default function InterventionBonsWeekPage() {
 
                 <div className="bw-preview">
                   <BonDocument iv={current} company={company} reference={value.ref}
-                    bc={value.bc} signer={value.signer} lines={lines} />
+                    bc={value.bc} signer={value.signer} lines={lines}
+                    onEdit={lineEditor(setBon(current._id))} />
                 </div>
               </section>
             )
@@ -412,7 +439,7 @@ export default function InterventionBonsWeekPage() {
           return (
             <div key={iv._id} className="bi-week-page" data-id={iv._id}>
               <BonDocument iv={iv} company={company} reference={value.ref} bc={value.bc}
-                signer={value.signer} lines={bonLines(iv, value.natures, value.custom, value.removed)} />
+                signer={value.signer} lines={bonLines(iv, value)} />
             </div>
           )
         })}

@@ -5,7 +5,7 @@ const { BON_NATURES } = require('../models/Intervention')
  * de l'écran du bon. Lève une erreur `status: 400` sur une nature inconnue.
  */
 function applyBon(target, body) {
-  const { nature, signataire, reference, bonCommande, designations, retirees } = body
+  const { nature, signataire, reference, bonCommande, designations, retirees, quantites, lignes } = body
   // Une nature seule (ancien client) vaut une liste d'un élément.
   const natures = nature === undefined ? undefined
     : [...new Set((Array.isArray(nature) ? nature : [nature]).filter(Boolean))]
@@ -32,10 +32,36 @@ function applyBon(target, body) {
       .filter(k => typeof k === 'string' && /^[\w-]+\|[\w-]+$/.test(k)))].slice(0, 200)
     target.bon.retirees = keys.length ? keys : undefined
   }
+  if (quantites !== undefined) {
+    // Quantité par ligne proposée ; 1 est la valeur par défaut, inutile de la garder.
+    const clean = Object.entries(quantites && typeof quantites === 'object' ? quantites : {})
+      .filter(([k, v]) => /^[\w-]+\|[\w-]+$/.test(k)
+        && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) !== 1)
+      .map(([k, v]) => [k, Number(v)])
+    target.bon.quantites = clean.length ? new Map(clean) : undefined
+  }
+  if (lignes !== undefined) {
+    if (!Array.isArray(lignes)) {
+      const err = new Error('Lignes du bon invalides.')
+      err.status = 400
+      throw err
+    }
+    // Lignes ajoutées à la main ; une ligne sans libellé n'a rien à dire au client.
+    const clean = lignes
+      .map(l => ({
+        label: String(l?.label || '').trim().slice(0, 1000),
+        qty:   Number.isFinite(Number(l?.qty)) && Number(l.qty) >= 0 ? Number(l.qty) : 1,
+      }))
+      .filter(l => l.label)
+      .slice(0, 100)
+    target.bon.lignes = clean.length ? clean : undefined
+  }
   if (signataire !== undefined) {
-    target.bon.signataire = signataire
-    // La signature vaut à la date où elle est recueillie, pas à l'impression.
-    target.bon.signedAt = signataire ? new Date() : undefined
+    const name = String(signataire || '').trim()
+    /* La signature vaut à la date où elle est recueillie, pas à l'impression —
+       ni à chaque sauvegarde automatique : la date ne bouge que si le nom change. */
+    if (name !== (target.bon.signataire || '')) target.bon.signedAt = name ? new Date() : undefined
+    target.bon.signataire = name
   }
   target.markModified('bon')
 }

@@ -225,6 +225,43 @@ function todayRange() {
 export default function PlanningPage() {
   const navigate = useNavigate()
   const calendarRef = useRef(null)
+  const calWrapRef = useRef(null)
+
+  /* Popover « +N » d'un jour chargé : FullCalendar le pose sous la case du
+     jour, sans regarder la place qui reste. Sur une case basse (ou une
+     tablette), il dépassait sous le bas de l'écran : les dernières visites
+     restaient coupées, impossibles à atteindre au doigt même liste défilée
+     à fond. On le remonte dans la zone visible, et s'il est encore trop
+     haut, sa liste se raccourcit (elle défile). */
+  useEffect(() => {
+    const wrap = calWrapRef.current
+    if (!wrap) return undefined
+    const fit = pop => {
+      const wr = wrap.getBoundingClientRect()
+      const lo = Math.max(wr.top, 0) + 8
+      const hi = Math.min(wr.bottom, window.innerHeight) - 8
+      pop.style.maxHeight = ''
+      let r = pop.getBoundingClientRect()
+      if (r.bottom <= hi) return
+      const shift = Math.min(r.bottom - hi, r.top - lo)
+      if (shift > 0) {
+        pop.style.top = `${parseFloat(pop.style.top || '0') - shift}px`
+        r = pop.getBoundingClientRect()
+      }
+      if (r.bottom > hi) pop.style.maxHeight = `${Math.max(160, hi - r.top)}px`
+    }
+    const mo = new MutationObserver(muts => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue
+          const pop = n.classList.contains('fc-popover') ? n : n.querySelector('.fc-popover')
+          if (pop) requestAnimationFrame(() => fit(pop))
+        }
+      }
+    })
+    mo.observe(wrap, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [])
   const [modal,       setModal]       = useState(null)
   // Les formations ont leur fiche dédiée (agents, attestations, documents) :
   // elles ne passent pas par la modal de rendez-vous.
@@ -598,7 +635,7 @@ export default function PlanningPage() {
       </aside>
 
       {/* ── Calendar ─────────────────────────────── */}
-      <div className="plan-cal-wrap">
+      <div className="plan-cal-wrap" ref={calWrapRef}>
         <FullCalendar
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
@@ -625,6 +662,10 @@ export default function PlanningPage() {
           editable={!readOnlyPlanning}
           selectable={!readOnlyPlanning}
           selectMirror
+          // Vue mois : seulement les jours du mois affiché (ni grisés du mois
+          // précédent / suivant, ni 6e semaine de remplissage).
+          showNonCurrentDates={false}
+          fixedWeekCount={false}
           dayMaxEvents={4}
           eventDisplay="block"
           displayEventTime={false}

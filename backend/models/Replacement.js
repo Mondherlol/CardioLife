@@ -68,6 +68,12 @@ const replacementSchema = new Schema({
   serialNumber: { type: String, trim: true },
   lotNumber:    { type: String, trim: true },
   productName:  { type: String, trim: true },
+  /* Ligne exacte du parc désignée (batterie ou paire d'électrodes du DAE) :
+     c'est elle qui quitte l'appareil, même sans numéro. Sa péremption et sa
+     catégorie restent ici, pour l'historique, une fois la ligne retirée. */
+  piece:        { type: Schema.Types.ObjectId },
+  pieceExpiry:  Date,
+  pieceKind:    { type: String, trim: true },
   product:      { type: Schema.Types.ObjectId, ref: 'Product' },
   // Article du stock reconnu par son numéro, s'il existe.
   faultyItem:   { type: Schema.Types.ObjectId, ref: 'ProductItem' },

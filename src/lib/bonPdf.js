@@ -25,6 +25,8 @@ const PDF_OPTIONS = {
 function exportCopy(page) {
   const clone = page.cloneNode(true)
   clone.classList.add('bi-page--export')
+  // Les commandes d'édition de l'aperçu (bouton retirer…) n'ont rien à faire sur le papier.
+  clone.querySelectorAll('.no-print').forEach(n => n.remove())
   return clone
 }
 

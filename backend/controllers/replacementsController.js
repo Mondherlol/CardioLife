@@ -87,12 +87,18 @@ async function swapDeaPiece(doc, item, { expiry } = {}) {
   const dea  = site?.deas?.id(doc.dea)
   if (!dea) return
 
+  /* La pièce déposée : la ligne désignée d'abord (fiable même sans numéro ou
+     quand deux paires partagent un lot), son numéro à défaut. */
   const number = String(doc.serialNumber || doc.lotNumber || '').trim()
-  if (number) {
-    const idx = (dea[list] || []).findIndex(l =>
-      l.serialNumber === number || l.lotNumber === number)
-    if (idx !== -1) dea[list].splice(idx, 1)
+  let idx = doc.piece
+    ? (dea[list] || []).findIndex(l => String(l._id) === String(doc.piece))
+    : -1
+  if (idx === -1 && number) {
+    idx = (dea[list] || []).findIndex(l => l.serialNumber === number || l.lotNumber === number)
   }
+  // Catégorie (adulte / enfant) de la paire déposée : la posée prend sa place.
+  const removedKind = idx !== -1 ? dea[list][idx].kind : (doc.pieceKind || '')
+  if (idx !== -1) dea[list].splice(idx, 1)
 
   const posed = String(doc.replacementSerial || '').trim()
   if (posed) {
@@ -102,7 +108,7 @@ async function swapDeaPiece(doc, item, { expiry } = {}) {
       serialNumber: item ? (item.serialNumber || '') : (doc.kind === 'batterie' ? posed : ''),
       lotNumber:    item ? (item.lotNumber || '')    : (doc.kind === 'electrodes' ? posed : ''),
       expiryDate:   expiry || item?.expirationDate || undefined,
-      ...(list === 'electrodes' ? { kind: '' } : {}),
+      ...(list === 'electrodes' ? { kind: removedKind || '' } : {}),
     })
   }
 
@@ -175,7 +181,7 @@ async function create(req, res) {
   const {
     site: siteId, dea: deaId, kind, status, reason,
     serialNumber, lotNumber, productName, product,
-    replacementSerial, replacementExpiry, notes, intervention,
+    replacementSerial, replacementExpiry, notes, intervention, piece: pieceId,
   } = req.body
 
   if (!Replacement.KINDS.includes(kind)) {
@@ -186,6 +192,14 @@ async function create(req, res) {
 
   const dea = deaId ? site.deas.id(deaId) : null
 
+  /* Pièce du parc désignée dans la liste : on en garde l'empreinte (modèle,
+     numéro, péremption, catégorie) — la ligne va quitter l'appareil, la trace
+     doit rester. */
+  const list  = KIND_LIST[kind]
+  const piece = dea && list && pieceId && mongoose.isValidObjectId(pieceId)
+    ? (dea[list] || []).find(l => String(l._id) === String(pieceId))
+    : null
+
   const doc = new Replacement({
     client:   site.client,
     site:     site._id,
@@ -194,7 +208,10 @@ async function create(req, res) {
     kind,
     status:   Replacement.STATUSES.includes(status) ? status : 'a_remplacer',
     reason:   Replacement.REASONS.includes(reason) ? reason : 'defectueux',
-    serialNumber, lotNumber, productName,
+    serialNumber: serialNumber || piece?.serialNumber || undefined,
+    lotNumber:    lotNumber || piece?.lotNumber || undefined,
+    productName:  piece?.productName || productName,
+    ...(piece ? { piece: piece._id, pieceExpiry: piece.expiryDate, pieceKind: piece.kind || '' } : {}),
     notes,
     intervention: intervention || undefined,
     requestedBy:     req.user._id,
@@ -202,7 +219,12 @@ async function create(req, res) {
   })
 
   // Rattachement au stock : c'est lui qui permet de sortir la pièce défectueuse.
-  const faulty = await findItemByNumber({ serialNumber, lotNumber, site: site._id })
+  /* Sans numéro, l'article monté se retrouve par l'appareil et le modèle de la
+     pièce désignée : sinon il resterait « installé » sur un DAE qui ne le porte plus. */
+  const faulty = await findItemByNumber({ serialNumber: doc.serialNumber, lotNumber: doc.lotNumber, site: site._id })
+    || (piece?.product && dea
+      ? await ProductItem.findOne({ dea: dea._id, product: piece.product, status: 'installe' })
+      : null)
   if (faulty) {
     doc.faultyItem = faulty._id
     doc.product    = faulty.product

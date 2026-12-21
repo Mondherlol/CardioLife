@@ -30,6 +30,20 @@ export default function ClientHeaderModal({ client, onClose, onSaved }) {
   const fileRef = useRef(null)
 
   const [name,     setName]     = useState(client.name || '')
+  /* Coordonnées de facturation : les mêmes que celles du devis / de la
+     facture (`client.billing`) — modifiées ici, elles y sont reprises, et
+     inversement. Vide = la valeur de la fiche (nom, adresse) s'imprime. */
+  const b0 = client.billing || {}
+  const [billing, setBillingState] = useState({
+    legalName:    b0.legalName || '',
+    taxId:        b0.taxId || '',
+    address:      b0.address || '',
+    email:        b0.email || '',
+    vatExempt:    !!b0.vatExempt,
+    exemptionRef: b0.exemptionRef || '',
+    paymentDays:  b0.paymentDays ?? '',
+  })
+  const setBilling = (k, v) => setBillingState(f => ({ ...f, [k]: v }))
   const [logo,     setLogo]     = useState(client.logo || null)
   const [preview,  setPreview]  = useState(null)   // aperçu local pendant l'envoi
   const [uploading, setUploading] = useState(false)
@@ -82,7 +96,23 @@ export default function ClientHeaderModal({ client, onClose, onSaved }) {
     try {
       // Le statut contractuel n'est plus un réglage : il découle des contrats du
       // client, et se pilote depuis le bandeau de sa fiche.
-      const updated = await updateClient(client._id, { name: name.trim() })
+      const days = String(billing.paymentDays).trim()
+      if (days && !(Number(days) >= 0 && Number(days) <= 365)) {
+        setError('Délai de paiement invalide (0 à 365 jours).')
+        return
+      }
+      const updated = await updateClient(client._id, {
+        name: name.trim(),
+        billing: {
+          legalName:    billing.legalName.trim(),
+          taxId:        billing.taxId.trim(),
+          address:      billing.address.trim(),
+          email:        billing.email.trim(),
+          vatExempt:    billing.vatExempt,
+          exemptionRef: billing.vatExempt ? billing.exemptionRef.trim() : '',
+          paymentDays:  days ? Math.round(Number(days)) : null,
+        },
+      })
       toast.success('Client mis à jour.')
       onSaved(updated)
       onClose()
@@ -97,7 +127,7 @@ export default function ClientHeaderModal({ client, onClose, onSaved }) {
 
   return (
     <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="modal modal--sm">
+      <div className="modal">
         <div className="modal-header">
           <h2 className="modal-title">Modifier le client</h2>
           <button className="modal-close" onClick={onClose}><X size={18} /></button>
@@ -143,6 +173,55 @@ export default function ClientHeaderModal({ client, onClose, onSaved }) {
               required
             />
           </div>
+
+          {/* ── Facturation : les infos reprises sur les devis et factures ── */}
+          <div className="form-section-title" style={{ margin: '14px 0 8px', fontWeight: 600, fontSize: 13 }}>
+            Facturation
+          </div>
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Matricule fiscal</label>
+              <input className="form-input form-input--plain" value={billing.taxId}
+                onChange={e => setBilling('taxId', e.target.value)} placeholder="1234567/A/M/000" />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Raison sociale</label>
+              <input className="form-input form-input--plain" value={billing.legalName}
+                onChange={e => setBilling('legalName', e.target.value)}
+                placeholder={name.trim() || 'Si différente du nom'} />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Adresse de facturation</label>
+            <textarea className="form-input form-input--plain form-textarea" rows={2} value={billing.address}
+              onChange={e => setBilling('address', e.target.value)}
+              placeholder="Vide : l'adresse de la fiche client" />
+          </div>
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Email de facturation</label>
+              <input className="form-input form-input--plain" type="email" value={billing.email}
+                onChange={e => setBilling('email', e.target.value)} placeholder="compta@client.tn" />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Délai de paiement (jours)</label>
+              <input className="form-input form-input--plain" type="number" min={0} max={365}
+                value={billing.paymentDays} onChange={e => setBilling('paymentDays', e.target.value)}
+                placeholder="Par défaut" />
+            </div>
+          </div>
+          <label className="form-check" style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '2px 0 8px' }}>
+            <input type="checkbox" checked={billing.vatExempt}
+              onChange={e => setBilling('vatExempt', e.target.checked)} />
+            Client exonéré de TVA
+          </label>
+          {billing.vatExempt && (
+            <div className="form-group">
+              <label className="form-label">N° d'attestation d'exonération</label>
+              <input className="form-input form-input--plain" value={billing.exemptionRef}
+                onChange={e => setBilling('exemptionRef', e.target.value)} />
+            </div>
+          )}
 
           {error && <div className="login-error"><AlertTriangle size={13} /> {error}</div>}
 

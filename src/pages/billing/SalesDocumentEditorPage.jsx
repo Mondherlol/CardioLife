@@ -4,8 +4,9 @@ import { toast } from 'react-toastify'
 import {
   ArrowLeft, Save, Plus, Minus, Trash2, Pencil, AlertTriangle, GripVertical, AlignLeft,
   StickyNote, ScrollText, Lock, X, Settings2,
-  Package, Truck,
+  Package, Truck, HeartPulse,
 } from 'lucide-react'
+import ParcPicker, { withParc } from '../../components/billing/ParcPicker'
 import { useAuth } from '../../context/AuthContext'
 import { billingRights } from '../../lib/access'
 import {
@@ -337,6 +338,21 @@ export default function SalesDocumentEditorPage() {
   }
   const removeLine = key => setLines(ls => ls.filter(l => l.key !== key))
   const addLine = () => setLines(ls => [...ls, blankItem(defaultRate)])
+
+  /* Citer le parc du client dans une ligne : ligne visée par sa clé. */
+  const [parcFor, setParcFor] = useState(null)
+  const hasParc = (clientCtx?.sites || []).some(s => (s.deas || []).length)
+  function insertParc(target, deas) {
+    const key = parcFor
+    setParcFor(null)
+    setLines(ls => ls.map(l => {
+      if (l.key !== key) return l
+      return target === 'label'
+        ? { ...l, label: withParc('label', l.label, deas) }
+        : { ...l, showDesc: true, description: withParc('description', l.description, deas) }
+    }))
+    clearError(`${key}:label`)
+  }
 
   /* Glisser-déposer : `dragArmed` = poignée pressée (la ligne devient
      déplaçable), `dragKey` = ligne déplacée, `dropAt` = où elle tombera. */
@@ -862,6 +878,14 @@ export default function SalesDocumentEditorPage() {
                           </>}
                           <td>
                             <div className="bl-row-actions">
+                              {/* Le parc du client : modèle et n° de série d'un DAE déjà installé. */}
+                              {hasParc && (
+                                <button type="button" className="bl-icon-btn"
+                                  title="Citer un défibrillateur du client (modèle, n° de série)"
+                                  onClick={() => setParcFor(l.key)}>
+                                  <HeartPulse size={14} />
+                                </button>
+                              )}
                               <button type="button" className={`bl-icon-btn${l.showDesc ? ' bl-icon-btn--on' : ''}`}
                                 title={l.showDesc ? 'Retirer la description' : 'Ajouter une description'}
                                 onClick={() => updateLine(l.key, l.showDesc ? { showDesc: false, description: '' } : { showDesc: true })}>
@@ -951,6 +975,15 @@ export default function SalesDocumentEditorPage() {
           )}
         </div>
       </div>
+
+      {parcFor && (
+        <ParcPicker
+          sites={clientCtx?.sites || []}
+          siteId={form.site}
+          onInsert={insertParc}
+          onClose={() => setParcFor(null)}
+        />
+      )}
 
       {quick?.mode === 'client' && (
         <QuickClientModal

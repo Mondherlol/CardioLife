@@ -337,6 +337,28 @@ export default function ClientDetailPage() {
               <span className="cd-stat-chip cd-stat-chip--red">Archivé</span>
             )}
           </div>
+          {/* Facturation : ce que reprennent les devis et factures. Se modifie
+              par « Modifier », ou depuis un devis — c'est la même fiche. */}
+          <div className="cd-banner-meta cd-billing-meta">
+            <span className={`cd-stat-chip${client.billing?.taxId ? '' : ' cd-stat-chip--muted'}`}
+              title="Matricule fiscal">
+              MF : {client.billing?.taxId || 'non renseigné'}
+            </span>
+            {client.billing?.legalName && client.billing.legalName !== client.name && (
+              <span className="cd-stat-chip" title="Raison sociale">{client.billing.legalName}</span>
+            )}
+            {client.billing?.email && (
+              <span className="cd-stat-chip" title="Email de facturation">{client.billing.email}</span>
+            )}
+            {client.billing?.vatExempt && (
+              <span className="cd-stat-chip" title={client.billing.exemptionRef ? `Attestation n° ${client.billing.exemptionRef}` : undefined}>
+                Exonéré de TVA
+              </span>
+            )}
+            {client.billing?.paymentDays != null && (
+              <span className="cd-stat-chip" title="Délai de paiement">Paiement à {client.billing.paymentDays} j</span>
+            )}
+          </div>
         </div>
 
         <button className="cd-edit-btn" onClick={() => setEditOpen(true)}>

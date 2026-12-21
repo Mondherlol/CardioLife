@@ -77,8 +77,13 @@ export default function ReplacementModal({
   const parcPieces = form.kind === 'dae' ? [] : (
     form.kind === 'electrodes' ? selectedDea?.electrodes : selectedDea?.batteries
   ) || []
+  // Ligne du parc retenue : c'est elle qui quittera l'appareil, même sans numéro.
+  const pickedPiece = piece !== '' && piece !== 'autre' ? (parcPieces[Number(piece)] || null) : null
+
   const pieceLabel = it => [
     it.productName || (form.kind === 'electrodes' ? 'Électrodes' : 'Batterie'),
+    // Adulte ou enfant : deux paires du même modèle ne se distinguent que par là.
+    it.kind === 'adulte' ? 'Adulte' : it.kind === 'enfant' ? 'Enfant' : '',
     it.serialNumber || it.lotNumber,
     it.expiryDate ? `exp. ${new Date(it.expiryDate).toLocaleDateString('fr-FR')}` : '',
   ].filter(Boolean).join(' · ')
@@ -100,6 +105,12 @@ export default function ReplacementModal({
       productName: it.productName || f.productName,
     }))
   }
+
+  /* Une seule pièce de ce type sur l'appareil : c'est forcément elle. */
+  useEffect(() => {
+    if (piece === '' && parcPieces.length === 1 && form.kind !== 'dae') pickPiece('0')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.kind, form.dea, parcPieces.length])
 
   /* La pièce posée se choisit dans le stock : c'est ce choix qui la sort de
      l'entrepôt. La saisie libre reste possible pour du matériel non suivi. */
@@ -185,7 +196,8 @@ export default function ReplacementModal({
     e.preventDefault()
     setError('')
 
-    if (!form.number.trim()) {
+    // Une pièce désignée dans le parc suffit, même sans numéro relevé.
+    if (!form.number.trim() && !pickedPiece) {
       setError(parcPieces.length > 0 && piece !== 'autre'
         ? 'Désignez la pièce concernée sur cet appareil.'
         : isLot
@@ -206,7 +218,9 @@ export default function ReplacementModal({
         kind:   form.kind,
         status: form.status,
         reason: form.reason,
-        [form.numberField || cfg.field]: form.number.trim(),
+        [form.numberField || cfg.field]: form.number.trim() || undefined,
+        // La ligne exacte du parc : retirée du DAE au remplacement.
+        piece: pickedPiece?._id || undefined,
         product:     posedProduct?._id || undefined,
         productName: posedProduct?.name || form.productName.trim(),
         replacementSerial: alreadyDone ? form.replacementSerial.trim() : undefined,

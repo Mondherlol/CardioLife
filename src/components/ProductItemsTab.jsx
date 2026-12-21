@@ -273,7 +273,8 @@ export default function ProductItemsTab({ product, category, onStockChanged }) {
   const visible = useMemo(() => {
     const q = fold(search.trim())
     return items.filter(it => {
-      if (q && ![it.serialNumber, it.reference, it.lotNumber, it.supplier, it.client?.name]
+      if (q && ![it.serialNumber, it.reference, it.lotNumber, it.supplier,
+        it.client?.name, it.reservedFor?.client?.name, it.site?.name, it.reservedFor?.site?.name]
         .some(v => fold(v).includes(q))) return false
       if (statusFilter && it.status !== statusFilter) return false
       if (expiryFilter) {
@@ -356,7 +357,7 @@ export default function ProductItemsTab({ product, category, onStockChanged }) {
       <div className="table-toolbar cat-filters">
         <div className="search-wrap">
           <Search size={14} className="search-icon" />
-          <input className="search-input" placeholder="N° de série, lot, fournisseur, client…"
+          <input className="search-input" placeholder="N° de série, lot, fournisseur, client, site…"
             value={search} onChange={e => setSearch(e.target.value)} />
           {search && <button className="search-clear" onClick={() => setSearch('')}><X size={13} /></button>}
         </div>
@@ -413,6 +414,7 @@ export default function ProductItemsTab({ product, category, onStockChanged }) {
                     articles n'ont jamais. */}
                 <th>Date d'activation</th>
                 <th>Client</th>
+                <th>Site</th>
                 {tracksLot && <th>DLC</th>}
                 <th>Statut</th>
               </tr>
@@ -444,6 +446,12 @@ export default function ProductItemsTab({ product, category, onStockChanged }) {
                     <td>
                       {it.client?.name || it.reservedFor?.client?.name
                         ? <span className="cell-primary">{it.client?.name || it.reservedFor.client.name}</span>
+                        : <span className="cell-muted">—</span>}
+                    </td>
+                    {/* Site posé, sinon celui pour lequel l'article est réservé. */}
+                    <td>
+                      {it.site?.name || it.reservedFor?.site?.name
+                        ? <span>{it.site?.name || it.reservedFor.site.name}</span>
                         : <span className="cell-muted">—</span>}
                     </td>
                     {tracksLot && (

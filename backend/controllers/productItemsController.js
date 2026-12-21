@@ -64,7 +64,18 @@ async function getAll(req, res) {
     ProductItem.find(scope).select('status quantity expirationDate'),
   ])
 
-  res.json({ data: items, total: items.length, summary: summarize(all) })
+  /* Un article rattaché à un DAE sans site renseigné (anciennes données) :
+     le site se lit sur le parc, où vit le DAE. */
+  const data = items.map(it => it.toObject())
+  const orphanDeas = data.filter(it => it.dea && !it.site).map(it => it.dea)
+  if (orphanDeas.length) {
+    const sites = await Site.find({ 'deas._id': { $in: orphanDeas } }).select('name address deas._id').lean()
+    const siteOf = new Map()
+    sites.forEach(s => (s.deas || []).forEach(d => siteOf.set(String(d._id), { _id: s._id, name: s.name, address: s.address })))
+    data.forEach(it => { if (it.dea && !it.site) it.site = siteOf.get(String(it.dea)) || null })
+  }
+
+  res.json({ data, total: data.length, summary: summarize(all) })
 }
 
 /**

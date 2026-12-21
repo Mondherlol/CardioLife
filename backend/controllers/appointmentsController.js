@@ -121,9 +121,10 @@ async function saveBon(req, res) {
     if (reference   !== undefined) appt.bon.reference   = String(reference || '').trim()
     if (bonCommande !== undefined) appt.bon.bonCommande = String(bonCommande || '').trim()
     if (signataire  !== undefined) {
-      appt.bon.signataire = String(signataire || '').trim()
-      // La signature vaut à la date où elle est recueillie, pas à l'impression.
-      appt.bon.signedAt = appt.bon.signataire ? new Date() : undefined
+      const name = String(signataire || '').trim()
+      // La signature date du jour où le nom est saisi, pas de chaque sauvegarde.
+      if (name !== (appt.bon.signataire || '')) appt.bon.signedAt = name ? new Date() : undefined
+      appt.bon.signataire = name
     }
     if (lignes !== undefined) {
       if (!Array.isArray(lignes)) return res.status(400).json({ message: 'Lignes du bon invalides.' })
