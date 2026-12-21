@@ -28,11 +28,26 @@ const companySchema = new mongoose.Schema({
   },
 }, { _id: false })
 
+/**
+ * Formateur proposé sur les attestations, avec le cachet signé imprimé sous
+ * son nom. `image` : '' sans cachet, '@cle' image livrée avec l'application
+ * (public/attestation/signature-cle.png), sinon fichier de `uploads/company`.
+ */
+const signerSchema = new mongoose.Schema({
+  key:   { type: String, required: true },
+  label: { type: String, trim: true, default: '' },
+  name:  { type: String, trim: true, default: '' },
+  image: { type: String, default: '' },
+}, { _id: false })
+
 const schema = new mongoose.Schema({
   maxFileSizeMB:         { type: Number, default: 50 },
   maxTotalSpaceMB:       { type: Number, default: 2048 },
   defaultUploadFolderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Document', default: null },
   company:               { type: companySchema, default: () => ({}) },
+  /* Absent tant que personne n'y a touché : la liste livrée avec l'application
+     (Ahmed, Mounir) s'applique — voir DEFAULT_SIGNERS du contrôleur. */
+  attestationSigners:    { type: [signerSchema], default: undefined },
 }, { timestamps: true })
 
 module.exports = mongoose.model('AppSettings', schema)

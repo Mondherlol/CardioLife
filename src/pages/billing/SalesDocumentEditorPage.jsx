@@ -4,9 +4,8 @@ import { toast } from 'react-toastify'
 import {
   ArrowLeft, Save, Plus, Minus, Trash2, Pencil, AlertTriangle, GripVertical, AlignLeft,
   StickyNote, ScrollText, Lock, X, Settings2,
-  Package, Truck, HeartPulse,
+  Package, Truck, ExternalLink,
 } from 'lucide-react'
-import ParcPicker, { withParc } from '../../components/billing/ParcPicker'
 import { useAuth } from '../../context/AuthContext'
 import { billingRights } from '../../lib/access'
 import {
@@ -18,7 +17,7 @@ import {
 } from '../../lib/money'
 import { useDebouncedValue } from '../../hooks/useInfiniteList'
 import ClientBillingModal from '../../components/billing/ClientBillingModal'
-import LineLabelInput from '../../components/billing/LineLabelInput'
+import LineLabelInput, { MentionTextarea } from '../../components/billing/LineLabelInput'
 import QuickClientModal from '../../components/billing/QuickClientModal'
 import ClientTypePicker from '../../components/billing/ClientTypePicker'
 import DocDefaultsModal from '../../components/billing/DocDefaultsModal'
@@ -339,20 +338,14 @@ export default function SalesDocumentEditorPage() {
   const removeLine = key => setLines(ls => ls.filter(l => l.key !== key))
   const addLine = () => setLines(ls => [...ls, blankItem(defaultRate)])
 
-  /* Citer le parc du client dans une ligne : ligne visée par sa clé. */
-  const [parcFor, setParcFor] = useState(null)
-  const hasParc = (clientCtx?.sites || []).some(s => (s.deas || []).length)
-  function insertParc(target, deas) {
-    const key = parcFor
-    setParcFor(null)
-    setLines(ls => ls.map(l => {
-      if (l.key !== key) return l
-      return target === 'label'
-        ? { ...l, label: withParc('label', l.label, deas) }
-        : { ...l, showDesc: true, description: withParc('description', l.description, deas) }
-    }))
-    clearError(`${key}:label`)
-  }
+  /* DAE désigné par « @ » sur chaque ligne : partagé par sa désignation et sa
+     description, le « @ » suivant propose d'emblée ses informations. */
+  const [parcSel, setParcSel] = useState({})
+  const selectionOf = key => [parcSel[key] || null, id => setParcSel(s => ({ ...s, [key]: id }))]
+  // Le parc à plat, pour les mentions « @ » de la désignation ; le site du document d'abord.
+  const parcList = (clientCtx?.sites || [])
+    .slice().sort((a, b) => (String(a._id) === String(form.site) ? -1 : String(b._id) === String(form.site) ? 1 : 0))
+    .flatMap(s => (s.deas || []).map(d => ({ ...d, siteName: s.name })))
 
   /* Glisser-déposer : `dragArmed` = poignée pressée (la ligne devient
      déplaçable), `dragKey` = ligne déplacée, `dropAt` = où elle tombera. */
@@ -456,8 +449,14 @@ export default function SalesDocumentEditorPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [save, saving])
 
-  if (!rights.canEdit) return <Navigate to="/factures" replace />
+  // Aucun droit d'écriture : rien à faire ici.
+  if (!rights.canEdit && !rights.canEditInvoices) return <Navigate to="/factures" replace />
   if (loading) return <div className="page-content"><div className="table-loading"><span className="spinner" /></div></div>
+  /* Le document chargé dit quel droit il demande : facture / avoir, ou devis / BL. */
+  if (!rights.canEditKind(kind)) {
+    toast.error('Vous n\'avez pas le droit de modifier ce type de document.', { toastId: 'kind-right' })
+    return <Navigate to={isEdit ? `/facturation/document/${id}` : '/factures'} replace />
+  }
 
   const totals = preview?.totals
   const rates  = settings?.taxRates || [{ rate: 19, label: 'TVA 19 %' }]
@@ -506,7 +505,15 @@ export default function SalesDocumentEditorPage() {
               <div className="bl-client-box">
                 <div>
                   <div className="bl-client-name">
-                    {billing.legalName || client.name}
+                    {/* Ouvre la fiche du client (ou du prospect) dans un nouvel onglet :
+                        le devis en cours reste ouvert. */}
+                    {client._id && !client.pending ? (
+                      <a className="bl-client-link" target="_blank" rel="noreferrer"
+                        href={clientCtx?.client?.prospect ? `/prospects/${client._id}` : `/clients/${client._id}`}
+                        title="Ouvrir la fiche client dans un nouvel onglet">
+                        {billing.legalName || client.name} <ExternalLink size={13} />
+                      </a>
+                    ) : (billing.legalName || client.name)}
                     {clientCtx?.client?.prospect && <span className="bl-prospect">Prospect</span>}
                     {client.pending && <span className="bl-pending">Nouveau · créé à l'enregistrement</span>}
                   </div>
@@ -845,6 +852,10 @@ export default function SalesDocumentEditorPage() {
                                 // Saisie à la main : la ligne redevient libre.
                                 onChange={v => updateLine(l.key, { label: v, product: null })}
                                 onPick={(entry, source) => updateLine(l.key, catalogLinePatch(entry, source))}
+                                // « @ » : cite un DAE du client sans détacher la ligne de son produit.
+                                parc={parcList}
+                                selection={selectionOf(l.key)}
+                                onCite={v => updateLine(l.key, { label: v })}
                               />
                             </div>
                           </td>
@@ -878,14 +889,6 @@ export default function SalesDocumentEditorPage() {
                           </>}
                           <td>
                             <div className="bl-row-actions">
-                              {/* Le parc du client : modèle et n° de série d'un DAE déjà installé. */}
-                              {hasParc && (
-                                <button type="button" className="bl-icon-btn"
-                                  title="Citer un défibrillateur du client (modèle, n° de série)"
-                                  onClick={() => setParcFor(l.key)}>
-                                  <HeartPulse size={14} />
-                                </button>
-                              )}
                               <button type="button" className={`bl-icon-btn${l.showDesc ? ' bl-icon-btn--on' : ''}`}
                                 title={l.showDesc ? 'Retirer la description' : 'Ajouter une description'}
                                 onClick={() => updateLine(l.key, l.showDesc ? { showDesc: false, description: '' } : { showDesc: true })}>
@@ -910,11 +913,12 @@ export default function SalesDocumentEditorPage() {
                             onDrop={e => { e.preventDefault(); dropLine(l.key, 'after') }}>
                             <td />
                             <td colSpan={span}>
-                              <textarea className="bl-cell bl-cell--desc" value={l.description}
+                              <MentionTextarea className="bl-cell bl-cell--desc" value={l.description}
+                                parc={parcList} selection={selectionOf(l.key)}
                                 rows={Math.min(8, Math.max(2, l.description.split('\n').length))}
-                                placeholder="Description : contenu, caractéristiques, conditions de la ligne…"
+                                placeholder={`Description : contenu, caractéristiques, conditions de la ligne…${parcList.length ? ' — @ pour citer un DAE' : ''}`}
                                 autoFocus={!l.description}
-                                onChange={e => updateLine(l.key, { description: e.target.value })} />
+                                onChange={v => updateLine(l.key, { description: v })} />
                             </td>
                             <td />
                           </tr>
@@ -975,15 +979,6 @@ export default function SalesDocumentEditorPage() {
           )}
         </div>
       </div>
-
-      {parcFor && (
-        <ParcPicker
-          sites={clientCtx?.sites || []}
-          siteId={form.site}
-          onInsert={insertParc}
-          onClose={() => setParcFor(null)}
-        />
-      )}
 
       {quick?.mode === 'client' && (
         <QuickClientModal

@@ -11,6 +11,7 @@ import { loadDraft, syncDraft } from '../lib/bonDraft'
 import { bonPdfBlob, printBlob } from '../lib/bonPdf'
 import {
   BonDocument, BonFields, BonTitleReminder, FALLBACK_COMPANY, bonLines, bonPayload, initialBon, lineEditor,
+  ResetBonButton,
 } from './InterventionBonPage'
 
 /** Lundi de la semaine de `d`, à minuit. */
@@ -407,6 +408,7 @@ export default function InterventionBonsWeekPage() {
                       target="_blank" rel="noreferrer" title="Ouvrir la fiche de la visite">
                       <ExternalLink size={13} /> Fiche
                     </a>
+                    <ResetBonButton small iv={current} onChange={setBon(current._id)} />
                     <button className="btn btn--ghost btn--sm"
                       disabled={saving || !isDirty(current._id)}
                       onClick={() => saveIds([current._id])}>

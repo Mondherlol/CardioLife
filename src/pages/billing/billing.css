@@ -289,7 +289,7 @@ textarea.bl-input { height: auto; padding: 8px 10px; resize: vertical; line-heig
 .bl-col-disc  { width: 76px; }
 .bl-col-tax   { width: 84px; }
 .bl-col-total { width: 116px; }
-.bl-col-act   { width: 96px; }   /* parc, description, supprimer */
+.bl-col-act   { width: 72px; }
 .bl-line-ttc  { color: var(--text-primary); font-weight: 700; }
 
 .bl-inline { display: flex; gap: 8px; }
@@ -385,7 +385,8 @@ textarea.bl-input { height: auto; padding: 8px 10px; resize: vertical; line-heig
   border-radius: 8px;
   text-align: left;
 }
-.bl-catalog-item:hover, .bl-catalog-item--active { background: var(--orange-50); }
+/* Une seule ligne surlignée : celle du clavier, ou celle que la souris vient de survoler. */
+.bl-catalog-item--active { background: var(--orange-50); }
 .bl-catalog-item-name { font-size: 13px; font-weight: 600; }
 .bl-catalog-item-sub { font-size: 11.5px; color: var(--text-muted); }
 .bl-catalog-empty { padding: 14px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
@@ -2325,19 +2326,27 @@ tr:hover .bl-row-remind, .bl-row-remind:focus-visible { opacity: 1; }
 .bl-deliver-line small { font-size: 11px; color: var(--text-muted); }
 .bl-deliver .bl-serial-pop { max-width: none; }
 
-/* ── Parc du client, cité dans une ligne ── */
-.bl-parc-list { display: flex; flex-direction: column; gap: 12px; max-height: 50vh; overflow-y: auto; }
-.bl-parc-site { display: flex; flex-direction: column; gap: 6px; }
-.bl-parc-site-name { font-size: 12px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: .03em; }
-.bl-parc-dea {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left;
-  padding: 8px 10px; border: 1px solid var(--gray-200); border-radius: 8px; background: #fff; cursor: pointer;
+
+/* Nom du client dans l'éditeur : lien vers sa fiche, dans un nouvel onglet. */
+.bl-client-link { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.bl-client-link svg { color: var(--gray-400); }
+.bl-client-link:hover { color: var(--primary, #f97316); text-decoration: underline; }
+.bl-client-link:hover svg { color: inherit; }
+.bl-client-newtab { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; color: var(--gray-400); margin-left: 2px; vertical-align: middle; }
+.bl-client-newtab:hover { background: var(--gray-100); color: var(--gray-700); }
+
+/* Suggestions de la désignation : onglets catalogue / parc du client. */
+.bl-suggest-tabs { display: flex; gap: 4px; padding: 6px 6px 0; border-bottom: 1px solid var(--gray-100); }
+.bl-suggest-tab {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+  color: var(--gray-500); border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; cursor: pointer;
 }
-.bl-parc-dea:hover { border-color: var(--gray-300); background: var(--gray-50); }
-.bl-parc-dea--on { border-color: var(--primary, #f97316); background: #fff7ed; }
-.bl-parc-check {
-  width: 18px; height: 18px; flex: none; border-radius: 4px; border: 1.5px solid var(--gray-300);
-  display: grid; place-items: center; color: #fff;
+.bl-suggest-tab:hover:not(:disabled) { color: var(--gray-700); }
+.bl-suggest-tab:disabled { opacity: .45; cursor: default; }
+.bl-suggest-tab--on { color: var(--primary, #f97316); border-bottom-color: var(--primary, #f97316); }
+/* Appareil désigné dans la mention « @ » : ses informations suivent. */
+.bl-suggest-dea {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 6px 6px 0; padding: 6px 10px; border-radius: 6px; background: #fff7ed; font-size: 12px;
 }
-.bl-parc-dea--on .bl-parc-check { background: var(--primary, #f97316); border-color: var(--primary, #f97316); }
-.bl-parc-model { font-weight: 600; }
+.bl-suggest-dea svg { color: var(--primary, #f97316); }

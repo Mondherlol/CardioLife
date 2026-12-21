@@ -43,6 +43,19 @@ const NATURES = [
     designation: 'Intervention hors délai du contrôle technique sur le défibrillateur cardiaque' },
 ]
 
+/* Pièces dont la fiche dit « remplacée » : une ligne chacune sur le bon.
+   `flag` : la case de la fiche ; `ref` : la référence de la pièce posée. */
+const REPLACED_PARTS = [
+  { id: 'rempl_batterie',   flag: 'batterieRemplacee',    ref: 'batterieRemplaceeRef',    posedLabel: 'Batterie posée',
+    designation: 'Remplacement de la batterie du défibrillateur cardiaque' },
+  { id: 'rempl_electrodes', flag: 'electrodesRemplacees', ref: 'electrodesRemplaceesRef', posedLabel: 'Électrodes posées',
+    designation: 'Remplacement des électrodes du défibrillateur cardiaque' },
+  { id: 'rempl_kit',        flag: 'kitRemplace',          ref: 'kitRemplaceRef',          posedLabel: 'Kit posé',
+    designation: 'Remplacement du kit de secours du défibrillateur cardiaque' },
+  { id: 'rempl_armoire',    flag: 'armoireRemplacee',     ref: 'armoireRemplaceeModele',  posedLabel: 'Armoire posée',
+    designation: "Remplacement de l'armoire du défibrillateur cardiaque" },
+]
+
 /* Nature proposée d'après ce que la visite dit d'elle-même : un contrôle
    semestriel du contrat n'a pas à être requalifié à la main. */
 export function suggestNature(iv) {
@@ -89,6 +102,9 @@ export function bonLines(iv, bon) {
   const custom  = bon?.custom  || {}
   const removed = bon?.removed || []
   const qtys    = bon?.qtys    || {}
+  /* Ligne « Modèle · N° de série » réécrite à la main, par ligne : texte, ou
+     '' pour l'effacer du bon. Absente : celle du parc. */
+  const subs    = bon?.subs    || {}
   const snap = iv.installationSnap || {}
   const siteDeas = iv.siteDeas || []
   // Installation : les appareils de la pose, pas tout le parc du site.
@@ -106,10 +122,17 @@ export function bonLines(iv, bon) {
     ? targets.filter(d => !(iv.fiches || []).some(f => String(f.dea || '') === String(d._id)))
       .map(d => ({ dea: d._id }))
     : []
+  /* Contrôle de tout le site : chaque DAE posé y figure, même celui dont la
+     fiche n'a pas été remplie — le bon atteste du passage sur le parc, pas
+     seulement de ce qui a été saisi. (Fiches d'avant le multi-DAE, sans
+     appareil : on ne peut pas savoir lequel elles visent, on s'en tient à elles.) */
+  const unfiled = targets.filter(d => d.status !== 'a_installer'
+    && !(iv.fiches || []).some(f => String(f.dea || '') === String(d._id)))
+    .map(d => ({ dea: d._id }))
   const fiches = targetIds
     ? [...saved, ...pending]
     : saved.length
-      ? saved
+      ? (saved.every(f => f.dea) ? [...saved, ...unfiled] : saved)
       : targets.length
       ? targets.map(d => ({ dea: d._id }))
       : [iv.fiche || {}]
@@ -130,6 +153,7 @@ export function bonLines(iv, bon) {
       model:  dea?.deviceType || dea?.product?.name || snap.deviceType
         || (labelModel !== 'Appareil non précisé' ? labelModel : '') || 'DAE',
       serial: f.serialNumber || dea?.serialNumber || snap.serialNumber || labelSerial || '',
+      fiche:  f,
     }
   })
 
@@ -150,12 +174,35 @@ export function bonLines(iv, bon) {
     return {
       key, auto, text: custom[key]?.trim() ? custom[key] : auto,
       qty: qtyOf(qtyInput), qtyInput,
-      model: d.model, serial: d.serial, off: removed.includes(key),
+      model: d.model, serial: d.serial,
+      autoSub: `Modèle : ${d.model} · N° de série : ${d.serial || ''}`.trim(),
+      sub: subs[key],
+      off: removed.includes(key),
     }
   }))
+  /* Pièces remplacées pendant la visite, d'après la fiche de chaque appareil :
+     une ligne chacune, avec la référence posée. Le client signe aussi pour
+     elles. Mêmes réglages que les autres lignes (texte, quantité, retrait). */
+  const replaced = devices.flatMap(d => REPLACED_PARTS
+    .filter(r => d.fiche?.[r.flag])
+    .map(r => {
+      const key  = `${r.id}|${d.key}`
+      const auto = `${r.designation} ${d.model}`
+      const posed = d.fiche[r.ref] || ''
+      const qtyInput = qtys[key] ?? '1'
+      return {
+        key, auto, text: custom[key]?.trim() ? custom[key] : auto,
+        qty: qtyOf(qtyInput), qtyInput,
+        model: d.model, serial: d.serial,
+        posed: posed && { label: r.posedLabel, ref: posed },
+        autoSub: `Modèle : ${d.model} · N° de série : ${d.serial || ''}${posed ? ` · ${r.posedLabel} : ${posed}` : ''}`.trim(),
+        sub: subs[key],
+        off: removed.includes(key),
+      }
+    }))
   // Lignes ajoutées à la main, imprimées après les lignes proposées.
   const extras = freeBonLines(bon?.extras).map(l => ({ ...l, key: `x${l.key}` }))
-  return [...proposed, ...extras]
+  return [...proposed, ...replaced, ...extras]
 }
 
 /**
@@ -415,6 +462,7 @@ export default function InterventionBonPage({ source = 'intervention' }) {
                 ? 'Sauvegarde…'
                 : autoState === 'saved' ? 'Sauvegardé ✓' : 'À jour'}
           </span>
+          <ResetBonButton iv={iv} onChange={setBon} />
           <button className="btn btn--ghost" onClick={save} disabled={saving}
             title="Enregistre et range le PDF dans les documents du client">
             {saving ? <span className="login-btn-spinner" /> : 'Enregistrer'}
@@ -431,6 +479,30 @@ export default function InterventionBonPage({ source = 'intervention' }) {
       <BonDocument iv={iv} company={company} reference={bon.ref} bc={bon.bc}
         signer={bon.signer} lines={lines} onEdit={lineEditor(setBon)} />
     </div>
+  )
+}
+
+/**
+ * Le bon tel que proposé d'office : natures déduites de la visite, lignes du
+ * parc, quantités à 1, sans retouche ni ligne ajoutée. Référence, BC et
+ * signataire sont gardés : ils figurent peut-être déjà sur un papier signé.
+ */
+export function resetBon(iv, cur) {
+  const fresh = initialBon({ ...iv, bon: undefined })
+  return { ...fresh, ref: cur.ref, bc: cur.bc, signer: cur.signer }
+}
+
+/** Bouton « Remettre par défaut », avec confirmation. */
+export function ResetBonButton({ iv, onChange, small }) {
+  return (
+    <button type="button" className={`btn btn--ghost${small ? ' btn--sm' : ''}`}
+      title="Efface les retouches (natures, textes, quantités, lignes ajoutées ou retirées) — garde référence, BC et signataire"
+      onClick={() => {
+        if (!window.confirm('Remettre le bon par défaut ? Les retouches des lignes seront perdues (référence, BC et signataire sont gardés).')) return
+        onChange(cur => resetBon(iv, cur))
+      }}>
+      <RotateCcw size={small ? 13 : 14} /> Remettre par défaut
+    </button>
   )
 }
 
@@ -461,6 +533,8 @@ export function initialBon(iv) {
     removed: iv.bon?.retirees || [],
     // Quantités retouchées, mêmes clés, en texte tel que saisi.
     qtys:    Object.fromEntries(Object.entries(iv.bon?.quantites || {}).map(([k, v]) => [k, String(v)])),
+    // Lignes modèle / n° de série réécrites ou effacées, mêmes clés.
+    subs:    iv.bon?.sousLignes || {},
     // Lignes ajoutées à la main (quantité + libellé).
     extras:  editableLines(iv.bon?.lignes || []),
   }
@@ -500,8 +574,16 @@ export function bonPayload(bon, lines) {
   return {
     reference: bon.ref, bonCommande: bon.bc, nature: bon.natures,
     signataire: bon.signer, designations, retirees: bon.removed || [],
-    quantites, lignes: payloadLines(bon.extras),
+    quantites, lignes: payloadLines(bon.extras), sousLignes: subsPayload(bon.subs, lines),
   }
+}
+
+/* Lignes modèle / n° gardées : effacées (''), ou réécrites autrement que le parc. */
+function subsPayload(subs = {}, lines) {
+  const auto = Object.fromEntries(lines.filter(l => !l.free).map(l => [l.key, l.autoSub]))
+  return Object.fromEntries(Object.entries(subs)
+    .filter(([k, v]) => auto[k] !== undefined && typeof v === 'string' && v.trim() !== auto[k])
+    .map(([k, v]) => [k, v.trim()]))
 }
 
 /* Quantité saisie : vide ou illisible vaut 1, la virgule française est admise. */
@@ -711,15 +793,17 @@ export function BonFields({ value, onChange, lines }) {
  * (Ctrl+Entrée pour un texte sur plusieurs lignes) ou un clic ailleurs
  * valide, Échap annule.
  */
-function InlineEdit({ value, display, enabled, onCommit, multiline, small, className }) {
+function InlineEdit({ value, display, enabled, onCommit, multiline, small, inline, className }) {
   const [draft, setDraft] = useState(null)
-  if (!enabled) return <div className={className}>{display}</div>
+  // `inline` : dans une phrase (modèle, n° de série), pas un bloc.
+  const Box = inline ? 'span' : 'div'
+  if (!enabled) return <Box className={className}>{display}</Box>
   if (draft === null) {
     return (
-      <div className={`${className || ''} bi-inline`} title="Double-cliquer pour modifier"
+      <Box className={`${className || ''} bi-inline`} title="Double-cliquer pour modifier"
         onDoubleClick={() => setDraft(String(value ?? ''))}>
         {display}
-      </div>
+      </Box>
     )
   }
   const commit = () => { onCommit(draft); setDraft(null) }
@@ -729,7 +813,7 @@ function InlineEdit({ value, display, enabled, onCommit, multiline, small, class
   }
   const Tag = multiline ? 'textarea' : 'input'
   return (
-    <Tag autoFocus className={`bi-inline-input${small ? ' bi-inline-input--sm' : ''}`}
+    <Tag autoFocus className={`bi-inline-input${small ? ' bi-inline-input--sm' : ''}${inline ? ' bi-inline-input--inline' : ''}`}
       rows={multiline ? 3 : undefined} inputMode={small ? 'decimal' : undefined}
       value={draft} onChange={e => setDraft(e.target.value)}
       onBlur={commit} onKeyDown={onKeyDown}
@@ -767,12 +851,57 @@ export function lineEditor(setBon) {
         return { ...cur, custom }
       })
     },
+    /* Ligne modèle / n° de série : réécrite (vide = effacée), ou rendue au
+       parc (`null`). */
+    sub: (l, v) => setBon(cur => {
+      const subs = { ...(cur.subs || {}) }
+      if (v === null || String(v).trim() === l.autoSub) delete subs[l.key]
+      else subs[l.key] = String(v)
+      return { ...cur, subs }
+    }),
     remove: l => {
       const ref = manual(l.key)
       if (ref) return patchManual(ref, ls => ls.filter((_, j) => j !== ref.i))
       setBon(cur => ({ ...cur, removed: [...new Set([...(cur.removed || []), l.key])] }))
     },
   }
+}
+
+/**
+ * Ligne « Modèle · N° de série » sous la désignation. Celle du parc par
+ * défaut — un n° inconnu y laisse un blanc à compléter au stylo. Double-clic :
+ * elle se réécrit entière ; ✕ : elle s'efface du bon (rétablissable à l'écran,
+ * absente du papier).
+ */
+function SubLine({ l, onEdit }) {
+  const auto = (
+    <>
+      Modèle : {l.model}
+      <span className="bi-desi-sep">·</span>
+      N° de série : {l.serial || <span className="bi-desi-blank" />}
+      {l.posed && <><span className="bi-desi-sep">·</span>{l.posed.label} : {l.posed.ref}</>}
+    </>
+  )
+  if (l.sub === '') {
+    return onEdit ? (
+      <button type="button" className="bi-sub-restore no-print" onClick={() => onEdit.sub(l, null)}
+        title="Remettre la ligne modèle / n° de série">
+        + Ligne modèle / n° de série
+      </button>
+    ) : null
+  }
+  return (
+    <div className="bi-sub-row">
+      <InlineEdit value={l.sub ?? l.autoSub} display={l.sub ?? auto} className="bi-desi-sn" multiline
+        enabled={Boolean(onEdit)} onCommit={v => onEdit.sub(l, v)} />
+      {onEdit && (
+        <button type="button" className="bi-sub-remove no-print" title="Effacer cette ligne du bon"
+          onClick={() => onEdit.sub(l, '')}>
+          <X size={11} />
+        </button>
+      )}
+    </div>
+  )
 }
 
 export function BonDocument({ iv, company, reference, bc, signer, lines, onEdit }) {
@@ -867,13 +996,7 @@ export function BonDocument({ iv, company, reference, bc, signer, lines, onEdit 
                     désignation a été retouchée. Un n° inconnu laisse une
                     ligne à compléter à la main sur place. Une ligne libre
                     (rendez-vous « autre ») ne vise pas d'appareil. */}
-                {!l.free && (
-                  <div className="bi-desi-sn">
-                    Modèle : {l.model}
-                    <span className="bi-desi-sep">·</span>
-                    N° de série : {l.serial || <span className="bi-desi-blank" />}
-                  </div>
-                )}
+                {!l.free && <SubLine l={l} onEdit={onEdit} />}
               </td>
             </tr>
           ))}

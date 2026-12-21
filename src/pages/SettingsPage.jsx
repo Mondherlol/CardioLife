@@ -4,7 +4,7 @@ import {
   KeyRound, Power, X, Eye, EyeOff, ShieldOff,
   CheckCircle2, AlertTriangle, HardDrive, Save, Boxes,
   ChevronUp, ChevronDown, Wrench, Building2, Upload, RotateCcw,
-  Download, DatabaseBackup, Receipt,
+  Download, DatabaseBackup, Receipt, Award,
 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { useAuth } from '../context/AuthContext'
@@ -19,6 +19,7 @@ import {
 import {
   getAppSettings, updateAppSettings, resetDatabase, downloadBackup, restoreBackup,
   uploadCompanyLogo, deleteCompanyLogo, companyLogoUrl,
+  uploadSignatureImage, signatureImageUrl, BUNDLED_SIGNATURES,
 } from '../api/appSettings'
 import { getFolderTree } from '../api/documents'
 import {
@@ -65,7 +66,11 @@ const ACCESS_TOGGLES = [
   { label: 'Clients',          keys: ['canManageClients'] },
   { label: 'Stock & Produits', keys: ['canViewStock'], editKey: 'canManageStock' },
   { label: 'Contrats',         keys: ['canManageContracts'] },
-  { label: 'Facturation',      keys: ['canViewBilling'], editKey: 'canManageBilling' },
+  /* Facturation : devis et factures sont deux droits — un commercial gère ses
+     devis sans pouvoir émettre ni modifier une facture. */
+  { label: 'Facturation',      keys: ['canViewBilling'], editKey: 'canManageBilling',
+    editLabel: 'Gérer les devis, bons de livraison et prospects',
+    extra: [{ key: 'canManageInvoices', label: 'Gérer les factures et avoirs (transformer un devis, modifier, encaisser)' }] },
   { label: 'E-commerce',       keys: ['canViewCommerce'], editKey: 'canManageCommerce' },
   { label: 'Maintenance',      keys: ['canManageInterventions', 'canManageDevices', 'canManageFormations'] },
   { label: 'Planning',         keys: ['canAccessPlanning'] },
@@ -75,6 +80,7 @@ const ACCESS_TOGGLES = [
 
 function toggleIsOn(t, perms) {
   return t.keys.some(k => perms[k]) || (!!t.editKey && !!perms[t.editKey])
+    || (t.extra || []).some(x => perms[x.key])
 }
 
 const EMPTY_PERMS = Object.fromEntries(PERM_KEYS.map(k => [k, false]))
@@ -133,6 +139,7 @@ function UserModal({ mode, initial, currentUser, onClose, onSave }) {
       const next = { ...f.permissions }
       toggle.keys.forEach(k => { next[k] = on })
       if (toggle.editKey && !on) next[toggle.editKey] = false
+      if (!on) (toggle.extra || []).forEach(x => { next[x.key] = false })
       return { ...f, permissions: next }
     })
     setPresetApplied(false)
@@ -323,9 +330,20 @@ function UserModal({ mode, initial, currentUser, onClose, onSave }) {
                               disabled={permDisabled}
                               onChange={e => setPerm(t.editKey, e.target.checked)}
                             />
-                            Autoriser la modification
+                            {t.editLabel || 'Autoriser la modification'}
                           </label>
                         )}
+                        {on && (t.extra || []).map(x => (
+                          <label key={x.key} className="perm-hint" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4 }}>
+                            <input
+                              type="checkbox"
+                              checked={fullAccessRole ? true : !!form.permissions[x.key]}
+                              disabled={permDisabled}
+                              onChange={e => setPerm(x.key, e.target.checked)}
+                            />
+                            {x.label}
+                          </label>
+                        ))}
                       </div>
                     )
                   })}
@@ -920,7 +938,140 @@ function SocieteTab() {
           Enregistrer les informations
         </button>
       </div>
+
+      <SignersSettings initial={settings.attestationSigners || []} onSaved={setSettings} />
     </>
+  )
+}
+
+/* ─── Formateurs des attestations ───────────────────────────────
+   Un bouton par formateur dans la fenêtre « Attestations » : il remplit le nom
+   et imprime le cachet signé dessous. Ahmed et Mounir sont livrés avec leurs
+   cachets scannés ; tout se modifie ici. */
+
+function SignersSettings({ initial, onSaved }) {
+  const [list,   setList]   = useState(initial)
+  const [saving, setSaving] = useState(false)
+  const [busy,   setBusy]   = useState(null)   // clé du formateur dont l'image part
+
+  useEffect(() => { setList(initial) }, [initial])
+
+  const setAt = (key, patch) => setList(l => l.map(s => (s.key === key ? { ...s, ...patch } : s)))
+
+  async function handleImage(key, e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(key)
+    try {
+      const { image } = await uploadSignatureImage(file)
+      setAt(key, { image })
+      toast.info('Cachet chargé — pensez à enregistrer.')
+    } catch (err) {
+      toast.error(err.message || 'Envoi impossible.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function save(payload, done) {
+    setSaving(true)
+    try {
+      onSaved(await updateAppSettings({ attestationSigners: payload }))
+      toast.success(done)
+    } catch (err) {
+      toast.error(err.message || 'Erreur lors de la sauvegarde.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="settings-group">
+      <div className="settings-group-title"><Award size={15} /> Formateurs des attestations</div>
+      <p className="form-hint" style={{ marginTop: 6 }}>
+        Chaque formateur a son bouton dans la fenêtre « Attestations » : il remplit le nom
+        imprimé et appose son cachet signé sous « Le formateur ». Image PNG à fond
+        transparent de préférence (3 Mo maximum).
+      </p>
+
+      <div className="sp-signers">
+        {list.map(s => {
+          const url = signatureImageUrl(s.image)
+          return (
+            <div key={s.key} className="sp-signer">
+              <div className="sp-signer-preview">
+                {url ? <img src={url} alt="" /> : <span>Sans cachet</span>}
+              </div>
+              <div className="sp-signer-fields">
+                <div className="form-group">
+                  <label className="form-label">Bouton</label>
+                  <input className="form-input form-input--plain" value={s.label} maxLength={40}
+                    placeholder="ex. Ahmed" onChange={e => setAt(s.key, { label: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Nom imprimé</label>
+                  <input className="form-input form-input--plain" value={s.name} maxLength={80}
+                    placeholder="ex. Ahmed MARZOUKI" onChange={e => setAt(s.key, { name: e.target.value })} />
+                </div>
+                <div className="sp-signer-actions">
+                  <label className="btn btn--ghost btn--sm"
+                    style={busy ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
+                    {busy === s.key ? <span className="spinner spinner--sm" /> : <Upload size={13} />}
+                    {url ? 'Changer le cachet' : 'Ajouter un cachet'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" hidden
+                      onChange={e => handleImage(s.key, e)} />
+                  </label>
+                  {BUNDLED_SIGNATURES.includes(s.key) && s.image !== `@${s.key}` && (
+                    <button type="button" className="btn btn--ghost btn--sm"
+                      onClick={() => setAt(s.key, { image: `@${s.key}` })}>
+                      <RotateCcw size={13} /> Cachet d'origine
+                    </button>
+                  )}
+                  {url && (
+                    <button type="button" className="btn btn--ghost btn--sm"
+                      onClick={() => setAt(s.key, { image: '' })}>
+                      <X size={13} /> Sans cachet
+                    </button>
+                  )}
+                  <button type="button" className="btn btn--ghost btn--sm sp-signer-delete"
+                    onClick={() => setList(l => l.filter(x => x.key !== s.key))}>
+                    <Trash2 size={13} /> Retirer
+                  </button>
+                </div>
+              </div>
+            </div>
+          )
+        })}
+        {list.length === 0 && (
+          <p className="form-hint">Aucun formateur : les attestations n'auront que « Autre » (nom saisi, sans cachet).</p>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn--ghost"
+          onClick={() => setList(l => [...l, { key: `f${Date.now().toString(36)}`, label: '', name: '', image: '' }])}>
+          <Plus size={14} /> Ajouter un formateur
+        </button>
+        <button type="button" className="btn btn--ghost" disabled={saving}
+          onClick={() => {
+            if (window.confirm('Rétablir Ahmed et Mounir avec leurs cachets d\'origine ? Les autres formateurs et cachets chargés seront retirés.')) {
+              save(null, 'Formateurs par défaut rétablis.')
+            }
+          }}>
+          <RotateCcw size={14} /> Rétablir par défaut
+        </button>
+        <div style={{ flex: 1 }} />
+        <button type="button" className="btn btn--primary" disabled={saving || !!busy}
+          onClick={() => {
+            if (list.some(s => !s.label.trim())) return toast.warn('Chaque formateur doit avoir un nom de bouton.')
+            save(list, 'Formateurs enregistrés.')
+          }}>
+          {saving ? <span className="spinner spinner--sm" /> : <Save size={14} />}
+          Enregistrer les formateurs
+        </button>
+      </div>
+    </div>
   )
 }
 

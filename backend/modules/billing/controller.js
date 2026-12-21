@@ -6,6 +6,7 @@ const Client   = require('../../models/Client')
 const Site     = require('../../models/Site')
 const Product  = require('../../models/Product')
 const Pack     = require('../../models/Pack')
+const Intervention = require('../../models/Intervention')
 const { searchRegex } = require('../../utils/textSearch')
 const { htmlToText } = require('./services/htmlToText')
 const SalesDocument = require('./models/SalesDocument')
@@ -118,15 +119,54 @@ const clientContext = handle(async (req, res) => {
     Client.findById(req.params.id).select('name address billing contacts prospect createdAt').lean(),
     // Le parc de chaque site : ses DAE se citent dans les lignes (« Formation sur le DAE … N° … »).
     Site.find({ client: req.params.id, isActive: { $ne: false } })
-      .select('name address contacts deas._id deas.deviceType deas.serialNumber deas.location deas.status deas.product')
-      .populate('deas.product', 'name')
+      .select([
+        'name address contacts deas._id deas.deviceType deas.serialNumber deas.location deas.status',
+        'deas.product deas.installationDate deas.nextControlDate deas.controlType',
+        'deas.electrodes.expiryDate deas.electrodes.kind deas.batteries.expiryDate',
+      ].join(' '))
+      .populate('deas.product', 'name brand')
       .sort({ name: 1 }).lean(),
   ])
   if (!client) return res.status(404).json({ message: 'Client introuvable.' })
+
+  /* Dernier contrôle terminé de chaque appareil : la fiche de l'appareil
+     d'abord, l'appareil visé par la visite ensuite, et l'unique DAE du site
+     pour les visites d'avant le multi-DAE. */
+  const lastControl = new Map()
+  const done = await Intervention.find({
+    site: { $in: sites.map(s => s._id) }, status: 'termine',
+    controlType: { $in: ['semestriel', 'annuel', 'hors_contrat'] },
+  }).select('site installation fiches.dea completedDate scheduledDate').lean()
+  const note = (deaId, date) => {
+    if (!deaId || !date) return
+    const k = String(deaId)
+    if (!lastControl.has(k) || lastControl.get(k) < date) lastControl.set(k, date)
+  }
+  for (const iv of done) {
+    const date = iv.completedDate || iv.scheduledDate
+    const ids = (iv.fiches || []).map(f => f.dea).filter(Boolean)
+    if (ids.length) ids.forEach(id => note(id, date))
+    else if (iv.installation) note(iv.installation, date)
+    else {
+      const site = sites.find(s => String(s._id) === String(iv.site))
+      if (site?.deas?.length === 1) note(site.deas[0]._id, date)
+    }
+  }
+
+  // La première péremption à venir, la plus proche : c'est celle qu'on surveille.
+  const soonest = list => (list || []).map(x => x.expiryDate).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0] || null
+
   sites.forEach(s => {
     s.deas = (s.deas || []).map(d => ({
       _id: d._id, model: d.product?.name || d.deviceType || 'DAE',
+      brand: d.product?.brand || '',
       serialNumber: d.serialNumber || '', location: d.location || '', status: d.status || 'installe',
+      installationDate: d.installationDate || null,
+      nextControlDate:  d.nextControlDate || null,
+      controlType:      d.controlType || '',
+      lastControlDate:  lastControl.get(String(d._id)) || null,
+      electrodesExpiry: soonest(d.electrodes),
+      batteryExpiry:    soonest(d.batteries),
     }))
   })
   res.json({ client, sites })

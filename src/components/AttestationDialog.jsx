@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { toast } from 'react-toastify'
 import { Award, X, UserPlus, Trash2, Download, Paperclip } from 'lucide-react'
-import { CIVILITIES, attestationsPdfBlob, fmtAttestationDate } from '../lib/attestationPdf'
+import { CIVILITIES, signerFor, attestationsPdfBlob, fmtAttestationDate } from '../lib/attestationPdf'
+import { getAppSettings, DEFAULT_SIGNERS, signatureImageUrl } from '../api/appSettings'
 import { downloadBlob } from '../lib/bonPdf'
 
 /**
@@ -37,7 +38,29 @@ export default function AttestationDialog({
   const [device,  setDevice]  = useState(devices[0] || '')
   const [who,     setWho]     = useState(trainer)
   const [day,     setDay]     = useState(date)
+  /* Formateurs des Paramètres (Société) : leur cachet signé s'imprime sous le
+     nom ; « Autre » : le nom saisi, sans cachet. Proposé d'après le formateur
+     de la séance, jusqu'à ce qu'on en choisisse un. */
+  const [signers, setSigners] = useState(DEFAULT_SIGNERS)
+  const [sign,    setSign]    = useState(() => signerFor(DEFAULT_SIGNERS, trainer))
+  const [picked,  setPicked]  = useState(false)
   const [busy,    setBusy]    = useState('')
+
+  useEffect(() => {
+    let live = true
+    getAppSettings()
+      .then(s => {
+        if (!live || !Array.isArray(s?.attestationSigners)) return
+        setSigners(s.attestationSigners)
+        if (!picked) setSign(signerFor(s.attestationSigners, trainer))
+      })
+      .catch(() => { /* liste livrée */ })
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const signer = signers.find(s => s.key === sign)
+  const stamp  = signatureImageUrl(signer?.image)
 
   const selected = people.filter(p => p.checked && p.name.trim())
 
@@ -51,7 +74,7 @@ export default function AttestationDialog({
     try {
       const blob = await attestationsPdfBlob(
         selected.map(p => ({ civility: p.civility, name: p.name.trim() })),
-        { device: device.trim(), trainer: who.trim(), date: fmtAttestationDate(day) },
+        { device: device.trim(), trainer: who.trim(), date: fmtAttestationDate(day), stamp },
       )
       const filename = selected.length === 1
         ? `Attestation - ${selected[0].name.trim()}.pdf`
@@ -156,6 +179,28 @@ export default function AttestationDialog({
               <input className="form-input form-input--plain" type="date" value={day}
                 onChange={e => setDay(e.target.value)} />
             </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Signature</label>
+            <div className="att-civ att-sign">
+              {[...signers, { key: 'none', label: 'Autre' }].map(s => (
+                <button key={s.key} type="button"
+                  className={`att-civ-btn${sign === s.key ? ' att-civ-btn--on' : ''}`}
+                  onClick={() => {
+                    setSign(s.key)
+                    setPicked(true)
+                    // Le cachet porte sa signature : le formateur suit. Passer
+                    // à « Autre » vide le nom s'il était celui d'un formateur.
+                    if (s.key !== 'none') setWho(s.name || s.label)
+                    else if (signers.some(x => (x.name || x.label) === who.trim())) setWho('')
+                  }}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            {stamp && <img className="att-sign-preview" alt="" src={stamp} />}
+            {signer && !stamp && <span className="form-hint">Pas de cachet pour ce formateur : le nom seul s'imprime.</span>}
           </div>
 
           <div className="modal-footer" style={{ paddingTop: 0 }}>

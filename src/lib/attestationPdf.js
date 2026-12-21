@@ -24,6 +24,20 @@ const PDF_OPTIONS = {
 /** « Mme » ou « Mr », comme sur le modèle. */
 export const CIVILITIES = ['Mme', 'Mr']
 
+/**
+ * Formateur des paramètres reconnu dans le nom saisi sur la séance — son
+ * prénom (ou son bouton) suffit : « Ahmed » désigne Ahmed MARZOUKI.
+ * Renvoie sa clé, ou 'none' (« Autre »).
+ */
+export function signerFor(signers, trainer) {
+  const t = String(trainer || '').toLowerCase()
+  if (!t.trim()) return 'none'
+  const words = s => [s.label, String(s.name || '').split(/\s+/)[0]]
+    .map(w => String(w || '').trim().toLowerCase()).filter(w => w.length > 1)
+  const hit = (signers || []).find(s => words(s).some(w => t.includes(w)))
+  return hit ? hit.key : 'none'
+}
+
 function esc(s) {
   return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 }
@@ -47,11 +61,15 @@ function line(top, size, html, extra = '') {
  *  device    modèle du DAE (« POWERHEART G3 Elite »)
  *  trainer   nom du formateur
  *  date      date affichée (jj/mm/aaaa)
+ *  stamp     adresse du cachet signé imprimé sous le nom (absent : sans)
  */
-function pageHtml({ person, device, trainer, date }) {
+function pageHtml({ person, device, trainer, date, stamp }) {
   const civ       = person.civility === 'Mr' ? 'Mr' : 'Mme'
   const interesse = civ === 'Mr' ? "l'intéressé" : "l'intéressée"
   const dae       = device ? ` ${esc(device)}` : ''
+  /* Avec un cachet, le bloc du formateur remonte : le cadre vert ferme la page
+     à 557 pt et le cachet prend une centaine de points sous le nom. */
+  const blockTop = stamp ? 396 : 452
 
   return `
   <div style="position:relative;width:841.92pt;height:595pt;overflow:hidden;background:#fff;
@@ -73,10 +91,13 @@ function pageHtml({ person, device, trainer, date }) {
       Date&nbsp;: ${esc(date)}
     </div>
 
-    <div style="position:absolute;left:560pt;width:240pt;top:452pt;text-align:center;line-height:1.25;">
+    <div style="position:absolute;left:560pt;width:240pt;top:${blockTop}pt;text-align:center;line-height:1.25;">
       <div style="font-size:15.5pt;">Le formateur</div>
       <div style="font-size:16pt;font-weight:700;">${esc(trainer)}</div>
     </div>
+    ${stamp ? `<div style="position:absolute;left:560pt;width:240pt;top:${blockTop + 42}pt;height:108pt;text-align:center;">
+      <img src="${esc(stamp)}" crossorigin="anonymous" style="height:108pt;width:auto;max-width:240pt;object-fit:contain;" />
+    </div>` : ''}
   </div>`
 }
 
@@ -100,7 +121,7 @@ function build(data) {
 /**
  * PDF (Blob) des attestations, une page par personne.
  *  people   [{ civility, name }]
- *  common   { device, trainer, date }
+ *  common   { device, trainer, date, stamp }
  */
 export async function attestationsPdfBlob(people, common) {
   const { default: html2pdf } = await import('html2pdf.js')

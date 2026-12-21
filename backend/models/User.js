@@ -28,6 +28,10 @@ const permissionsSchema = new mongoose.Schema({
      Sans défaut : seuls les comptes à qui on l'attribue y accèdent. */
   canViewBilling:        { type: Boolean },
   canManageBilling:      { type: Boolean },
+  /* Factures et avoirs : les créer, modifier, finaliser, transformer un devis
+     en facture, encaisser. Sans la clé (comptes d'avant), suit
+     `canManageBilling` — voir `resolvePermissions`. */
+  canManageInvoices:     { type: Boolean },
   /* E-commerce : consulter le catalogue du site, ou le modifier et publier. */
   canViewCommerce:       { type: Boolean },
   canManageCommerce:     { type: Boolean },

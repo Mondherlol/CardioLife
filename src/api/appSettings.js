@@ -19,6 +19,31 @@ export const deleteCompanyLogo = () => del('/app-settings/logo')
 export const companyLogoUrl = (logo) =>
   (logo ? `${STATIC_BASE}/uploads/company/${logo}` : '/logo-cardiolife.jpg')
 
+/* ── Formateurs des attestations ─────────────────────────────── */
+
+/** Liste livrée avec l'application, tant que les paramètres n'en ont pas d'autre. */
+export const DEFAULT_SIGNERS = [
+  { key: 'ahmed',  label: 'Ahmed',  name: 'Ahmed MARZOUKI',  image: '@ahmed' },
+  { key: 'mounir', label: 'Mounir', name: 'Mounir MARZOUKI', image: '@mounir' },
+]
+
+/** Cachets scannés livrés avec l'application (public/attestation). */
+export const BUNDLED_SIGNATURES = ['ahmed', 'mounir']
+
+/** Adresse du cachet d'un formateur ; null s'il n'en a pas. */
+export function signatureImageUrl(image) {
+  if (!image) return null
+  if (image.startsWith('@')) return `/attestation/signature-${image.slice(1)}.png`
+  return `${STATIC_BASE}/uploads/company/${image}`
+}
+
+/** Envoie un cachet ; renvoie { image } à reporter sur le formateur avant d'enregistrer. */
+export const uploadSignatureImage = (file) => {
+  const form = new FormData()
+  form.append('image', file)
+  return upload('/app-settings/signature-image', form)
+}
+
 /* Remise à zéro des données métier — les comptes utilisateurs sont conservés.
    `confirm` doit valoir « REINITIALISER », le serveur refuse sans. */
 export const resetDatabase = (payload) => post('/app-settings/reset', payload)

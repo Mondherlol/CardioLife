@@ -83,6 +83,10 @@ const formationSchema = new mongoose.Schema({
     retirees:     { type: [String], default: undefined },
     // Quantités retouchées et lignes ajoutées : comme le bon d'une intervention.
     quantites:    { type: Map, of: Number, default: undefined },
+    /* Ligne « Modèle : … · N° de série : … » sous la désignation, réécrite à
+       la main, par ligne (mêmes clés que `designations`). Texte vide : ligne
+       effacée du bon. Absente : celle du parc. */
+    sousLignes:   { type: Map, of: String, default: undefined },
     lignes:       {
       type: [{ _id: false, qty: { type: Number, min: 0 }, label: { type: String, trim: true } }],
       default: undefined,

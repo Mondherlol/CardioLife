@@ -5,7 +5,7 @@ const { BON_NATURES } = require('../models/Intervention')
  * de l'écran du bon. Lève une erreur `status: 400` sur une nature inconnue.
  */
 function applyBon(target, body) {
-  const { nature, signataire, reference, bonCommande, designations, retirees, quantites, lignes } = body
+  const { nature, signataire, reference, bonCommande, designations, retirees, quantites, lignes, sousLignes } = body
   // Une nature seule (ancien client) vaut une liste d'un élément.
   const natures = nature === undefined ? undefined
     : [...new Set((Array.isArray(nature) ? nature : [nature]).filter(Boolean))]
@@ -39,6 +39,15 @@ function applyBon(target, body) {
         && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) !== 1)
       .map(([k, v]) => [k, Number(v)])
     target.bon.quantites = clean.length ? new Map(clean) : undefined
+  }
+  if (sousLignes !== undefined) {
+    /* Ligne modèle / n° de série réécrite, par ligne. Le texte vide compte :
+       il efface la ligne du bon. */
+    const clean = Object.entries(sousLignes && typeof sousLignes === 'object' ? sousLignes : {})
+      .filter(([k, v]) => /^[\w-]+\|[\w-]+$/.test(k) && typeof v === 'string')
+      .map(([k, v]) => [k, v.trim().slice(0, 1000)])
+      .slice(0, 200)
+    target.bon.sousLignes = clean.length ? new Map(clean) : undefined
   }
   if (lignes !== undefined) {
     if (!Array.isArray(lignes)) {

@@ -22084,6 +22084,14 @@ div.att-main { cursor: default; }
 }
 .att-civ-btn + .att-civ-btn { border-left: 1px solid var(--border); }
 .att-civ-btn--on { background: #f4f7dc; color: #7a8524; }
+.att-sign { align-self: flex-start; }
+.att-sign .att-civ-btn { padding: 6px 12px; }
+.att-sign-preview {
+  display: block;
+  height: 84px;
+  margin-top: 8px;
+  align-self: flex-start;
+}
 
 /* ── Contrats : renouvellement, résiliation, historique ────────── */
 .ct-renew-row {
@@ -22237,3 +22245,37 @@ div.att-main { cursor: default; }
 /* Fiche client : coordonnées de facturation, sous les compteurs du bandeau. */
 .cd-billing-meta { margin-top: 6px; }
 .cd-stat-chip--muted { opacity: .65; font-style: italic; }
+/* Ligne modèle / n° de série : réécrite au double-clic, effacée par ✕. */
+.bi-sub-row { position: relative; display: flex; align-items: flex-start; gap: 6px; }
+.bi-sub-row .bi-desi-sn { flex: 1; white-space: pre-line; }
+.bi-sub-remove {
+  display: none; margin-top: 8px; width: 18px; height: 18px; padding: 0; flex: none;
+  align-items: center; justify-content: center;
+  border: 1px solid #fca5a5; border-radius: 50%; background: #fff; color: #dc2626; cursor: pointer;
+}
+.bi-row--editable:hover .bi-sub-remove { display: inline-flex; }
+.bi-sub-restore {
+  margin-top: 6px; padding: 2px 8px; font-size: 11px; color: #6b7280; background: none;
+  border: 1px dashed #d1d5db; border-radius: 6px; cursor: pointer;
+}
+.bi-sub-restore:hover { color: #374151; border-color: #9ca3af; }
+
+/* Paramètres → Société : formateurs des attestations */
+.sp-signers { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.sp-signer {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+}
+.sp-signer-preview {
+  flex-shrink: 0; width: 120px; height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2, #f8fafc); border-radius: 8px;
+  font-size: 12px; color: var(--text-muted, #94a3b8);
+}
+.sp-signer-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.sp-signer-fields {
+  flex: 1; min-width: 0;
+  display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px 12px;
+}
+.sp-signer-actions { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.sp-signer-delete { margin-left: auto; color: #dc2626; }

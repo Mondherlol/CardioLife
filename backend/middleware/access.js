@@ -9,7 +9,7 @@ const MODULES = {
   clients:     { permissions: ['canManageClients'] },
   stock:       { permissions: ['canViewStock', 'canManageStock'] },
   contracts:   { permissions: ['canManageContracts'] },
-  billing:     { permissions: ['canViewBilling', 'canManageBilling'] },
+  billing:     { permissions: ['canViewBilling', 'canManageBilling', 'canManageInvoices'] },
   commerce:    { permissions: ['canViewCommerce', 'canManageCommerce'] },
   maintenance: {
     // Pas de rôle en dur : voir la note dans `src/lib/access.js`.
@@ -39,7 +39,7 @@ const ROLE_PERMISSION_PRESETS = {
                'canViewCommerce', 'canManageCommerce'],
   assistante: ['canAccessDashboard', 'canManageClients', 'canManageFormations', 'canViewStock',
                'canAccessPlanning', 'canAccessDocuments', 'canViewBilling', 'canManageBilling',
-               'canViewCommerce'],
+               'canManageInvoices', 'canViewCommerce'],
   readonly:   ['canAccessDashboard', 'canAccessPlanning', 'canAccessDocuments'],
 }
 
@@ -48,7 +48,7 @@ const PERMISSION_KEYS = [
   'canViewStock', 'canManageStock',
   'canManageInterventions', 'canManageUsers', 'canViewReports', 'canManageFormations',
   'canAccessDashboard', 'canAccessPlanning', 'canAccessDocuments',
-  'canViewBilling', 'canManageBilling',
+  'canViewBilling', 'canManageBilling', 'canManageInvoices',
   'canViewCommerce', 'canManageCommerce',
 ]
 
@@ -64,6 +64,9 @@ function resolvePermissions(perms = {}) {
     p.canAccessDashboard = !!(p.canViewReports || p.canManageClients || p.canManageStock || p.canManageContracts)
   }
   if (p.canAccessPlanning === undefined) p.canAccessPlanning = true
+  /* Factures à part depuis qu'un devis ne vaut plus facture : un compte qui
+     gérait la facturation garde ses factures tant qu'un admin n'a pas décoché. */
+  if (p.canManageInvoices === undefined) p.canManageInvoices = !!p.canManageBilling
   if (p.canAccessDocuments === undefined) {
     p.canAccessDocuments = !!(p.canViewReports || p.canManageClients)
   }

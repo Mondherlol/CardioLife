@@ -64,10 +64,10 @@ export default function ClientSalesTab({ clientId }) {
             {due > 0 && <span>Reste dû <strong className="bl-list-sum-due">{formatAmount(due)} DT</strong></span>}
           </div>
         )}
-        {rights.canEdit && (
+        {(rights.canEdit || rights.canEditInvoices) && (
           <div className="bl-csales-actions">
-            <button className="btn btn--ghost" onClick={() => create('quote')}><Plus size={14} /> Devis</button>
-            <button className="btn btn--primary" onClick={() => create('invoice')}><Plus size={14} /> Facture</button>
+            {rights.canEdit && <button className="btn btn--ghost" onClick={() => create('quote')}><Plus size={14} /> Devis</button>}
+            {rights.canEditInvoices && <button className="btn btn--primary" onClick={() => create('invoice')}><Plus size={14} /> Facture</button>}
           </div>
         )}
       </div>

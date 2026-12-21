@@ -175,7 +175,8 @@ export default function BillingPage({ kind }) {
   }
 
   function menuItems(d) {
-    const can = rights.canEdit
+    // Droit du type de document : factures / avoirs, ou devis / BL.
+    const can = rights.canEditKind(d.kind)
     const isQuote = d.kind === 'quote'
     const isInvoice = d.kind === 'invoice'
     const isBL = d.kind === 'deliveryNote'
@@ -196,10 +197,10 @@ export default function BillingPage({ kind }) {
         onClick: () => act(() => setDocumentStatus(d._id, 'accepted'), 'Devis accepté.') },
       can && isQuote && d.status === 'sent' && { key: 'ref', label: 'Marquer refusé', icon: XCircle,
         onClick: () => act(() => setDocumentStatus(d._id, 'refused'), 'Devis refusé.') },
-      can && isQuote && ['sent', 'accepted'].includes(d.status) && { key: 'inv', label: 'Transformer en facture', icon: Receipt,
+      rights.canEditInvoices && isQuote && ['sent', 'accepted'].includes(d.status) && { key: 'inv', label: 'Transformer en facture', icon: Receipt,
         onClick: () => act(() => convertToInvoice(d._id), 'Facture brouillon créée.', editDoc) },
       can && isBL && d.status === 'pending' && { key: 'deliver', label: 'Marquer livré…', icon: PackageCheck, onClick: () => openDoc(d, 'deliver') },
-      can && ((isQuote && ['sent', 'accepted', 'invoiced'].includes(d.status)) || (isInvoice && ['issued', 'partial', 'paid'].includes(d.status)))
+      rights.canEdit && ((isQuote && ['sent', 'accepted', 'invoiced'].includes(d.status)) || (isInvoice && ['issued', 'partial', 'paid'].includes(d.status)))
         && { key: 'bl', label: 'Créer un bon de livraison', icon: Truck, onClick: () => openDoc(d, 'delivery') },
       can && open && { key: 'pay', label: 'Enregistrer un règlement', icon: Wallet, onClick: () => openDoc(d, 'payment') },
       can && open && { key: 'rem', label: 'Relancer le client', icon: BellRing, onClick: () => openDoc(d, 'reminder') },
@@ -236,7 +237,7 @@ export default function BillingPage({ kind }) {
               ? <><Truck size={20} strokeWidth={1.8} /> Bons de livraison</>
               : <><Receipt size={20} strokeWidth={1.8} /> Factures</>}
         </h1>
-        {rights.canEdit && (
+        {rights.canEditKind(isQuotes ? 'quote' : isDelivery ? 'deliveryNote' : 'invoice') && (
           <button className="btn btn--primary" onClick={() => create(isQuotes ? 'quote' : isDelivery ? 'deliveryNote' : 'invoice')}>
             <Plus size={15} /> {isQuotes ? 'Nouveau devis' : isDelivery ? 'Nouveau bon de livraison' : 'Nouvelle facture'}
           </button>
@@ -349,7 +350,7 @@ export default function BillingPage({ kind }) {
                 <X size={14} /> Effacer les filtres
               </button>
             )}
-            {rights.canEdit && kind !== 'creditNote' && !hasFilters && (
+            {rights.canEditKind(kind) && kind !== 'creditNote' && !hasFilters && (
               <button className="btn btn--primary" onClick={() => create(kind)}>
                 <Plus size={14} /> {{ quote: 'Créer un devis', deliveryNote: 'Créer un bon de livraison' }[kind] || 'Créer une facture'}
               </button>

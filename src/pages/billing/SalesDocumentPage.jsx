@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import {
+  ExternalLink,
   ArrowLeft, Pencil, Lock, Trash2, Printer, Download, Copy, CheckCircle2, XCircle,
   Receipt, FileMinus, Send, Wallet, AlertTriangle, X, ChevronRight, MoreHorizontal,
   FileText, History, StickyNote, ScrollText, Check, Mail, MailOpen, MailCheck, GitBranch, Undo2, BellRing, Truck, PackageCheck, Ban, Barcode,
@@ -550,7 +551,9 @@ export default function SalesDocumentPage() {
   const label   = KIND_LABELS[doc.kind]
   const isDraft = doc.status === 'draft'
   const listTab = LIST_PATHS[doc.kind]
-  const canEdit = rights.canEdit
+  /* Droit du type de document : une facture ou un avoir demande le droit
+     « factures », un devis ou un bon de livraison celui des devis. */
+  const canEdit = rights.canEditKind(doc.kind)
   const editable = isDraft
   // Envoi par email : utile tant que le client attend le document (devis en attente, facture, avoir).
   const canMail = !isDraft && doc.status !== 'cancelled' && (doc.kind !== 'quote' || doc.status === 'sent')
@@ -614,7 +617,8 @@ export default function SalesDocumentPage() {
     canEdit && isQuote && ['accepted', 'refused'].includes(doc.status) && {
       icon: Send, label: 'Remettre en attente', onClick: () => setStatus('sent'),
     },
-    canEdit && deliverable(doc) && {
+    // Un bon de livraison relève des devis, même tiré d'une facture.
+    rights.canEdit && deliverable(doc) && {
       icon: Truck, label: 'Créer un bon de livraison', onClick: () => setModal('delivery'),
     },
     canEdit && isBL && doc.status === 'pending' && {
@@ -680,13 +684,14 @@ export default function SalesDocumentPage() {
               <Lock size={14} /> Finaliser
             </button>
           )}
-          {canEdit && isQuote && ['sent', 'accepted'].includes(doc.status) && (
+          {/* Le résultat est une facture : droit « factures ». */}
+          {rights.canEditInvoices && isQuote && ['sent', 'accepted'].includes(doc.status) && (
             <button className="btn btn--primary" disabled={busy === 'convert'}
               onClick={() => run('convert', () => convertToInvoice(doc._id), 'Facture brouillon créée.').then(d => d && openEditor(d))}>
               <Receipt size={14} /> Transformer en facture
             </button>
           )}
-          {canEdit && canBillBL && (
+          {rights.canEditInvoices && canBillBL && (
             <button className={`btn ${doc.status === 'delivered' ? 'btn--primary' : 'btn--ghost'}`} disabled={busy === 'convert'}
               onClick={() => run('convert', () => convertToInvoice(doc._id), 'Facture brouillon créée.').then(d => d && openEditor(d))}>
               <Receipt size={14} /> Facturer
@@ -716,7 +721,11 @@ export default function SalesDocumentPage() {
               <span className="bl-panel-avatar">{(cust.name || '?').trim().charAt(0).toUpperCase()}</span>
               <span className="bl-panel-client-id">
                 {clientLink
-                  ? <Link to={clientLink} className="bl-panel-client-name">{cust.name} <ChevronRight size={13} /></Link>
+                  ? <>
+                      <Link to={clientLink} className="bl-panel-client-name">{cust.name} <ChevronRight size={13} /></Link>
+                      <a href={clientLink} target="_blank" rel="noreferrer" className="bl-client-newtab"
+                        title="Ouvrir la fiche client dans un nouvel onglet"><ExternalLink size={13} /></a>
+                    </>
                   : <span className="bl-panel-client-name">{cust.name}</span>}
                 {doc.client?.prospect
                   ? <span className="bl-prospect" style={{ marginLeft: 0 }}>Prospect</span>

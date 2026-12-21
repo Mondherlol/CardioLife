@@ -666,7 +666,12 @@ export default function PlanningPage() {
           // précédent / suivant, ni 6e semaine de remplissage).
           showNonCurrentDates={false}
           fixedWeekCount={false}
-          dayMaxEvents={4}
+          /* Toutes les semaines de la même hauteur : la grille se partage la
+             place, et chaque jour montre ce qui tient dans sa case (« +N en
+             plus » pour le reste). Un nombre fixe d'événements étirait la
+             semaine chargée au détriment des autres. */
+          dayMaxEvents
+          expandRows
           eventDisplay="block"
           displayEventTime={false}
           nowIndicator

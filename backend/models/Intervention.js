@@ -227,6 +227,10 @@ const interventionSchema = new Schema({
     retirees:     { type: [String], default: undefined },
     // Quantités retouchées, mêmes clés. Une ligne absente vaut 1.
     quantites:    { type: Map, of: Number, default: undefined },
+    /* Ligne « Modèle : … · N° de série : … » sous la désignation, réécrite à
+       la main, par ligne (mêmes clés que `designations`). Texte vide : ligne
+       effacée du bon. Absente : celle du parc. */
+    sousLignes:   { type: Map, of: String, default: undefined },
     // Lignes ajoutées à la main (quantité + libellé), imprimées après les autres.
     lignes:       {
       type: [{ _id: false, qty: { type: Number, min: 0 }, label: { type: String, trim: true } }],
