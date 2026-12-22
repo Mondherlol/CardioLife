@@ -24,6 +24,7 @@ import { categoryIcon } from '../constants/categoryIcons'
 import { useAuth } from '../context/AuthContext'
 import { stockRights } from '../lib/access'
 import { fold } from '../lib/text'
+import PacksPage from './PacksPage'
 
 function formatApiError(err) {
   if (err.errors?.length) return err.errors.map(e => e.msg).join(' · ')
@@ -955,6 +956,8 @@ export default function StockPage() {
   const isMovements  = tab === 'movements'
   const isArchived   = tab === 'archived'
   const isParc       = tab === 'parc'
+  // Packs de produits et services : vendus tels quels dans les devis et factures.
+  const isPacks      = tab === 'packs'
 
   const catBySlug = useMemo(
     () => Object.fromEntries(categories.map(c => [c.slug, c])),
@@ -1141,7 +1144,9 @@ export default function StockPage() {
             {activeCat ? activeCat.name : 'Stock & Produits'}
           </h1>
           <p className="page-subtitle">
-            {isParc
+            {isPacks
+              ? 'Produits et services vendus ensemble, à un prix de pack — proposés dans les devis et factures'
+              : isParc
               ? 'Batteries et électrodes posées chez les clients, par échéance'
               : isMovements
               ? `${mvTotal} mouvement${mvTotal !== 1 ? 's' : ''} enregistré${mvTotal !== 1 ? 's' : ''}`
@@ -1153,7 +1158,7 @@ export default function StockPage() {
             }
           </p>
         </div>
-        {canEdit && !isMovements && !isArchived && !isParc && (
+        {canEdit && !isMovements && !isArchived && !isParc && !isPacks && (
           <div className="page-header-actions">
             {/* Reprendre un catalogue existant ligne à ligne serait interminable :
                 l'aller-retour Excel évite la saisie manuelle des modèles. */}
@@ -1173,6 +1178,7 @@ export default function StockPage() {
           {[
             { value: 'categories', label: 'Catégories' },
             { value: 'parc',       label: 'Échéances parc' },
+            { value: 'packs',      label: 'Packs' },
             { value: 'movements',  label: 'Mouvements de stocks' },
             { value: 'archived',   label: 'Archivés' },
           ].map(t => (
@@ -1194,6 +1200,9 @@ export default function StockPage() {
 
       {/* ── Échéances du parc ── */}
       {isParc && <ParcExpiryTab initialType={parcType} />}
+
+      {/* ── Packs ── */}
+      {isPacks && <PacksPage embedded />}
 
       {/* ── Vue catégorie ── */}
       {activeCat && (

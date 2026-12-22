@@ -476,7 +476,9 @@ function DestroyConfirm({ pack, onClose, onDone }) {
 /* ─────────────────────────────────────────────
    Page principale
    ───────────────────────────────────────────── */
-export default function PacksPage() {
+/* `embedded` : affichée comme onglet « Packs » de Stock & Produits — sans
+   titre de page, les boutons passent dans la barre de recherche. */
+export default function PacksPage({ embedded = false }) {
   const [tab,       setTab]       = useState('active')
   const [products,  setProducts]  = useState([])
   const [search,    setSearch]    = useState('')
@@ -526,9 +528,9 @@ export default function PacksPage() {
   function handleDestroyed() { setDestroying(null); reload() }
 
   return (
-    <div className="page-content" ref={pageRef}>
+    <div className={embedded ? 'packs-embedded' : 'page-content'} ref={pageRef}>
       {/* En-tête */}
-      <div className="page-header">
+      {!embedded && <div className="page-header">
         <div>
           <h1 className="page-title">Packs</h1>
           <p className="page-subtitle">
@@ -548,7 +550,7 @@ export default function PacksPage() {
             </button>
           )}
         </div>
-      </div>
+      </div>}
 
       {/* Recherche */}
       <div className="table-toolbar">
@@ -564,6 +566,24 @@ export default function PacksPage() {
             <button className="search-clear" onClick={() => setSearch('')}><X size={13} /></button>
           )}
         </div>
+        {embedded && (
+          <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>
+            <span className="form-hint">
+              {total} pack{total !== 1 ? 's' : ''} {isArchived ? 'archivé' + (total !== 1 ? 's' : '') : 'actif' + (total !== 1 ? 's' : '')}
+            </span>
+            <button
+              className={`btn btn--ghost${isArchived ? ' btn--ghost-active' : ''}`}
+              onClick={() => { setTab(isArchived ? 'active' : 'archived'); setSearch('') }}
+            >
+              <Archive size={14} /> {isArchived ? '← Packs actifs' : 'Archivés'}
+            </button>
+            {!isArchived && (
+              <button className="btn btn--primary" onClick={() => setModal('create')}>
+                <Plus size={15} /> Nouveau pack
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Grille de packs */}

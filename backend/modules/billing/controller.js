@@ -279,7 +279,7 @@ const catalog = handle(async (req, res) => {
   const [products, packs] = await Promise.all([
     Product.find(productFilter).select('name reference brand category salePrice description webCard.description')
       .sort({ name: 1 }).limit(20).lean(),
-    Pack.find({ isActive: true, ...(re ? { name: re } : {}) })
+    Pack.find({ isActive: true, ...(re ? { $or: [{ name: re }, { description: re }, { 'services.name': re }] } : {}) })
       .select('name description realPrice products services')
       .populate('products.product', 'name reference salePrice')
       .sort({ name: 1 }).limit(10).lean(),
@@ -294,7 +294,11 @@ const catalog = handle(async (req, res) => {
     })),
     packs: packs.map(p => ({
       _id: p._id, name: p.name, description: p.description,
-      unitPrice: toMillimes(p.realPrice),
+      /* Prix du pack ; à défaut, la somme de son contenu (prix de vente ×
+         quantité, plus les services) — une ligne à 0 passerait inaperçue. */
+      unitPrice: toMillimes(p.realPrice != null ? p.realPrice
+        : (p.products || []).reduce((t, x) => t + (Number(x.product?.salePrice) || 0) * (Number(x.quantity) || 1), 0)
+          + (p.services || []).reduce((t, x) => t + (Number(x.price) || 0), 0)),
       content: [
         ...(p.products || []).filter(x => x.product).map(x => `${x.quantity} × ${x.product.name}`),
         ...(p.services || []).map(s => s.name),

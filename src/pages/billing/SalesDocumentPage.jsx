@@ -625,7 +625,7 @@ export default function SalesDocumentPage() {
       icon: Ban, label: 'Annuler le bon de livraison', danger: true, onClick: () => setModal('cancelBL'),
     },
     // Une facture non payée qu'on peut encore rouvrir se corrige en brouillon, pas par avoir.
-    canEdit && isInvoice && (['partial', 'paid'].includes(doc.status) || (doc.status === 'issued' && !doc.reopenable)) && {
+    canEdit && isInvoice && ['issued', 'partial', 'paid'].includes(doc.status) && {
       icon: FileMinus, label: 'Créer un avoir', onClick: () => setModal('credit'),
     },
     // Rouvrable : proposé ; payée : grisé avec la marche à suivre ; sinon (facture plus récente) : avoir seulement.
@@ -1019,7 +1019,7 @@ export default function SalesDocumentPage() {
       )}
       {modal === 'reopen' && (
         <ConfirmModal title="Remettre en brouillon" confirmLabel="Remettre en brouillon"
-          body={`${doc.number} redevient un brouillon modifiable. Elle garde son numéro : une fois corrigée, finalisez-la à nouveau. Si elle a déjà été envoyée au client, renvoyez-lui la version corrigée.`}
+          body={`${doc.number} redevient un brouillon modifiable. Elle garde son numéro, même si d'autres factures ont été émises depuis : une fois corrigée, finalisez-la à nouveau (sa date doit rester entre celles des factures voisines). Si elle a déjà été envoyée au client, renvoyez-lui la version corrigée.`}
           onClose={() => setModal(null)}
           onConfirm={async () => {
             const d = await run('reopen', () => reopenInvoice(doc._id), 'Facture remise en brouillon.')

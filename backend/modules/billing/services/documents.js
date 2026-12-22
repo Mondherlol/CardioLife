@@ -362,12 +362,30 @@ async function checkBeforeFinalize(doc, issueDate) {
   // Factures et avoirs : la date ne précède pas celle du dernier document émis.
   // Numéros et dates doivent progresser ensemble.
   if (issueDate > today()) throw httpError(422, 'La date d\'émission ne peut pas être dans le futur.')
+
+  /* Facture remise en brouillon : elle garde son numéro, sa date reste donc
+     entre celle de la facture qui la précède et celle qui la suit. */
+  if (doc.number && doc.sequence && doc.fiscalYear) {
+    const near = (cmp, dir) => SalesDocument.findOne({
+      kind: doc.kind, status: { $ne: 'draft' }, number: { $type: 'string' }, _id: { $ne: doc._id },
+      fiscalYear: doc.fiscalYear, sequence: cmp,
+    }).sort({ sequence: dir }).select('number issueDate').lean()
+    const [prev, next] = await Promise.all([near({ $lt: doc.sequence }, -1), near({ $gt: doc.sequence }, 1)])
+    const fr = d => toDay(d).toLocaleDateString('fr-FR')
+    if (prev?.issueDate && issueDate < toDay(prev.issueDate)) {
+      throw httpError(422, `${doc.number} ne peut pas être datée avant ${prev.number} (${fr(prev.issueDate)}).`)
+    }
+    if (next?.issueDate && issueDate > toDay(next.issueDate)) {
+      throw httpError(422, `${doc.number} ne peut pas être datée après ${next.number} (${fr(next.issueDate)}) : gardez une date entre ses voisines.`)
+    }
+  } else {
   const last = await SalesDocument.findOne({
     kind: doc.kind, status: { $ne: 'draft' }, number: { $type: 'string' }, _id: { $ne: doc._id },
   }).sort({ issueDate: -1 }).select('number issueDate').lean()
   if (last?.issueDate && issueDate < toDay(last.issueDate)) {
     throw httpError(422,
       `La date d'émission ne peut pas précéder celle de ${last.number} (${toDay(last.issueDate).toLocaleDateString('fr-FR')}).`)
+  }
   }
 
   if (doc.kind === 'creditNote') {
@@ -604,11 +622,8 @@ async function reopenBlocker(doc) {
   }
   if (doc.status !== 'issued') return 'Cette facture ne peut plus être remise en brouillon.'
   if ((doc.creditNotes || []).length) return 'Un avoir corrige déjà cette facture.'
-  const later = await SalesDocument.findOne({
-    kind: 'invoice', _id: { $ne: doc._id }, number: { $type: 'string' },
-    $or: [{ fiscalYear: { $gt: doc.fiscalYear } }, { fiscalYear: doc.fiscalYear, sequence: { $gt: doc.sequence } }],
-  }).select('number').lean()
-  if (later) return `La facture ${later.number} a été émise après : corrigez ${doc.number} par un avoir.`
+  /* Des factures émises après elle ne bloquent plus : elle garde son numéro,
+     et sa date reste entre celles de ses voisines (voir checkBeforeFinalize). */
   return null
 }
 

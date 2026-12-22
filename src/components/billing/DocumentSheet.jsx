@@ -60,6 +60,13 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, company, customer
   const t      = doc.totals || {}
   const items  = (doc.lines || []).filter(l => l.type === 'item')
   const hasDiscount = items.some(l => l.discountPct > 0)
+  /* Le taux s'affiche à côté de « Remise » quand il n'y en a qu'un : remise
+     globale en %, ou un même % sur toutes les lignes remisées. Un montant
+     fixe, ou des taux mélangés, n'en ont pas. */
+  const lineRates = [...new Set(items.filter(l => l.discountPct > 0).map(l => l.discountPct))]
+  const discountRate = doc.globalDiscountAmount > 0 ? null
+    : doc.globalDiscountPct > 0 ? (lineRates.length ? null : doc.globalDiscountPct)
+      : lineRates.length === 1 ? lineRates[0] : null
   const isDraft     = doc.status === 'draft'
   const isCancelled = doc.status === 'cancelled'
   // Bon de livraison : prix imprimés seulement s'il est « chiffré ».
@@ -217,7 +224,7 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, company, customer
             {t.discountTotal > 0 && (
               <>
                 <tr><th>Total HT brut</th><td>{formatAmount(t.subtotalHT)}</td></tr>
-                <tr><th>Remise</th><td>− {formatAmount(t.discountTotal)}</td></tr>
+                <tr><th>Remise{discountRate ? ` (${pct(discountRate)})` : ''}</th><td>− {formatAmount(t.discountTotal)}</td></tr>
               </>
             )}
             {htOnly ? (
