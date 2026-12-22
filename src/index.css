@@ -22279,3 +22279,41 @@ div.att-main { cursor: default; }
 }
 .sp-signer-actions { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
 .sp-signer-delete { margin-left: auto; color: #dc2626; }
+
+/* ── Analyse du planning (une seule visite prévue par contrat) ── */
+.pr-table td { vertical-align: top; }
+.pr-th-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.pr-th-sort svg { opacity: .35; vertical-align: -1px; }
+.pr-th-sort--on svg { opacity: 1; }
+.pr-row--clean td { background: #f6fbf4; }
+.pr-client { font-weight: 600; color: var(--text-primary); display: inline-flex; align-items: center; gap: 4px; }
+.pr-client svg { opacity: .5; }
+.pr-contract { font-weight: 600; color: var(--primary, #ea580c); }
+.pr-sub { font-size: 12px; color: var(--text-muted, #94a3b8); }
+.pr-type { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.pr-type--semestriel { background: #dbeafe; color: #1d4ed8; }
+.pr-type--annuel { background: #ede9fe; color: #6d28d9; }
+.pr-type--hors_contrat { background: #f1f5f9; color: #475569; }
+.pr-count {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+  border: 1px solid var(--border); border-radius: 7px; background: var(--surface);
+  font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer;
+}
+.pr-count--warn { border-color: #fdba74; background: #fff7ed; color: #c2410c; }
+.pr-pending { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.pr-pending li { white-space: nowrap; }
+.pr-pending--kept { font-weight: 700; }
+.pr-pending--kept::before { content: '✓ '; color: #16a34a; }
+.pr-origin {
+  margin-left: 6px; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 600;
+  background: #f1f5f9; color: #475569;
+}
+.pr-late { margin-left: 6px; font-size: 11px; font-weight: 700; color: #dc2626; }
+.pr-col-next { min-width: 250px; }
+.pr-next { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pr-date { width: 140px; padding: 5px 8px; }
+.pr-select { width: 115px; padding: 5px 8px; }
+.pr-reason { font-size: 12.5px; max-width: 320px; }
+.pr-ok { color: #16a34a; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.pr-actions { white-space: nowrap; }
+.pr-actions .btn + .btn { margin-left: 6px; }

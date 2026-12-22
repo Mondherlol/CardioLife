@@ -89,68 +89,97 @@ function startOfToday() {
   return d
 }
 
+/* Contrôles qui rythment un contrat : un semestriel, puis l'annuel, etc. */
+const PERIODIC = ['semestriel', 'annuel']
+const oppositeType = t => (t === 'semestriel' ? 'annuel' : 'semestriel')
+
+/** Dernier contrôle périodique réalisé sur le site (date de clôture). */
+async function lastDoneControl(siteId) {
+  const last = await Intervention.findOne({
+    site: siteId, status: 'termine', controlType: { $in: PERIODIC },
+  }).sort({ completedDate: -1, scheduledDate: -1 })
+    .select('controlType completedDate scheduledDate').lean()
+  return last ? { ...last, date: new Date(last.completedDate || last.scheduledDate) } : null
+}
+
 /**
- * Aligne les contrôles enregistrés sur le calendrier théorique.
+ * Prochaine échéance d'un contrat : six mois après le dernier contrôle
+ * réalisé, en alternance semestriel / annuel. Sans contrôle connu, on part du
+ * début du contrat (+ 6 mois semestriel, + 12 mois annuel…) jusqu'à la
+ * première échéance à venir. `source` dit d'où vient la date.
+ */
+function nextDue(contract, last, today = startOfToday()) {
+  if (last) {
+    const date = skipWeekend(addMonths(last.date, PERIOD_MONTHS))
+    date.setHours(9, 0, 0, 0)
+    return {
+      date,
+      type: PERIODIC.includes(last.controlType) ? oppositeType(last.controlType) : 'semestriel',
+      source: `six mois après le contrôle du ${last.date.toLocaleDateString('fr-FR', { timeZone: 'Africa/Tunis' })}`,
+    }
+  }
+  if (!contract?.startDate) return null
+  for (let i = 1; i <= MAX_OCCURRENCES; i++) {
+    const date = skipWeekend(addMonths(contract.startDate, i * PERIOD_MONTHS))
+    date.setHours(9, 0, 0, 0)
+    if (date < today) continue
+    return {
+      date,
+      type: i % 2 === 0 ? 'annuel' : 'semestriel',
+      source: `selon le contrat (début le ${new Date(contract.startDate).toLocaleDateString('fr-FR', { timeZone: 'Africa/Tunis' })})`,
+    }
+  }
+  return null
+}
+
+/**
+ * Un contrat n'a qu'**une** visite prévue à la fois.
  *
- * Les visites déjà réalisées ne sont jamais touchées. Les visites planifiées
- * qui ne correspondent plus à une échéance (période ou date de pose modifiée)
- * sont retirées, les échéances manquantes sont créées.
+ * S'il en a déjà une (planifiée, en cours ou en attente de RDV), on n'y touche
+ * pas : sa date a pu être calée avec le client. Sinon, on crée la suivante
+ * (voir `nextDue`). La clôture d'un contrôle passe par ici : c'est elle qui
+ * prévoit le suivant. Les séries pré-remplies jusqu'à la fin du contrat ont
+ * disparu : elles se dédoublaient dès que deux calendriers se croisaient
+ * (import du parc, date de pose, date du contrat).
  */
 async function syncContractControls(contract, userId) {
   if (!contract?.site) return { created: 0, removed: 0 }
-
-  const site = await Site.findById(contract.site).select('name deas')
-  const planned = scheduleFor(site, contract)
-  const plannedKeys = new Set(planned.map(p => dayKey(p.date)))
-
-  const existing = await Intervention.find({ contract: contract._id })
-    .select('scheduledDate status controlType manualDate')
-    .lean()
-
-  const keptKeys = new Set()
-  const obsolete = []
-  for (const iv of existing) {
-    const key = iv.scheduledDate ? dayKey(iv.scheduledDate) : null
-    // Une visite faite reste, même hors calendrier : elle a eu lieu.
-    if (iv.status === 'termine') { if (key) keptKeys.add(key); continue }
-    // Une date posée à la main l'emporte sur le calendrier théorique.
-    if (iv.manualDate) { if (key) keptKeys.add(key); continue }
-    if (key && plannedKeys.has(key)) { keptKeys.add(key); continue }
-    obsolete.push(iv._id)
+  if (!contract.isActive || contract.status !== 'actif') {
+    await syncSiteNextControl(contract.site)
+    return { created: 0, removed: 0 }
   }
 
-  if (obsolete.length) await Intervention.deleteMany({ _id: { $in: obsolete } })
-
-  /* On ne planifie pas une visite dans le passé. Un parc repris tardivement —
-     une pose de 2016 mise sous contrat aujourd'hui — verrait sinon naître des
-     visites déjà en retard le jour de leur création, et la fiche client
-     annoncerait un « prochain contrôle » antérieur à la signature.
-     Les occurrences passées restent dans `planned` : celles qui existent déjà
-     y trouvent leur correspondance et ne sont donc pas effacées. */
-  const today = startOfToday()
-
-  const docs = planned
-    .filter(p => !keptKeys.has(dayKey(p.date)) && p.date >= today)
-    .map(p => ({
-      client:        contract.client || undefined,
-      clientName:    contract.clientName || undefined,
-      site:          contract.site,
-      siteName:      contract.siteName || site?.name,
-      contract:      contract._id,
-      controlType:   p.type,
-      scheduledDate: p.date,
-      status:        'planifie',
-      history: [{
-        action: 'creation', user: userId,
-        details: `Contrôle ${p.type} planifié par le contrat (six mois après la pose)`,
-      }],
-      createdBy:     userId,
-    }))
-
-  if (docs.length) await Intervention.insertMany(docs)
+  const pending = await Intervention.exists({
+    site: contract.site, status: { $ne: 'termine' }, controlType: { $in: PERIODIC },
+  })
+  let created = 0
+  if (!pending) {
+    const next = nextDue(contract, await lastDoneControl(contract.site))
+    // Contrat qui s'arrête avant l'échéance, sans renouvellement : rien à prévoir.
+    const ends = contract.endDate && contract.autoRenew === false && next && next.date > new Date(contract.endDate)
+    if (next && !ends) {
+      const site = await Site.findById(contract.site).select('name')
+      await Intervention.create({
+        client:        contract.client || undefined,
+        clientName:    contract.clientName || undefined,
+        site:          contract.site,
+        siteName:      contract.siteName || site?.name,
+        contract:      contract._id,
+        controlType:   next.type,
+        scheduledDate: next.date,
+        status:        'planifie',
+        history: [{
+          action: 'creation', user: userId,
+          details: `Contrôle ${next.type} prévu par le contrat, ${next.source}`,
+        }],
+        createdBy:     userId,
+      })
+      created = 1
+    }
+  }
 
   await syncSiteNextControl(contract.site)
-  return { created: docs.length, removed: obsolete.length }
+  return { created, removed: 0 }
 }
 
 /**
@@ -213,6 +242,7 @@ async function syncSiteControls(siteId, userId) {
 }
 
 module.exports = {
+  PERIODIC, oppositeType, lastDoneControl, nextDue, startOfToday,
   PERIOD_MONTHS, addMonths, skipWeekend, scheduleAnchor, scheduleFor,
   syncContractControls, syncSiteNextControl, syncSiteControls,
 }

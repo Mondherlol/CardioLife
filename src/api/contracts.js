@@ -23,6 +23,10 @@ export const destroyContract    = (id)       => del(`/contracts/${id}/permanent`
 // Contrôles annuels à deux mois ou moins : contrats à relever de 5 %.
 export const getAnnualIncreases  = ()        => get('/contracts/annual-increases')
 export const applyAnnualIncrease = (id, control) => post(`/contracts/${id}/increase`, { control })
+// Analyse du planning : une ligne par contrat actif, une seule visite prévue.
+export const getPlanningReview   = ()         => get('/contracts/planning-review')
+// { date: 'aaaa-mm-jj', type, attente? } — remplace les visites prévues du site.
+export const applyPlanningReview = (id, body) => post(`/contracts/planning-review/${id}`, body)
 
 /** Montant en dinars, millimes compris quand il y en a. */
 export function formatPrice(n) {

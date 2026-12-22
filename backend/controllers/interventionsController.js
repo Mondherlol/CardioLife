@@ -119,7 +119,7 @@ async function cancelInstallationPoses(intervention, user) {
  * La copie n'est qu'un cache : son échec ne doit pas faire échouer une visite
  * déjà enregistrée. On le trace, et `scripts/resyncControls.js` la reconstruit.
  */
-async function refreshNextControl(intervention) {
+async function refreshNextControl(intervention, { planNext = false, userId } = {}) {
   try {
     let siteId = intervention?.site
     // Visites d'avant les sites : seul l'appareil est connu, le site se déduit.
@@ -127,7 +127,14 @@ async function refreshNextControl(intervention) {
       const site = await Site.findOne({ 'deas._id': intervention.installation }).select('_id').lean()
       siteId = site?._id
     }
-    if (siteId) await syncSiteNextControl(siteId)
+    if (!siteId) return
+    /* Clôture d'un contrôle sous contrat : le suivant se prévoit maintenant,
+       six mois plus tard (sauf si la checklist en a déjà fixé la date). */
+    if (planNext && ['semestriel', 'annuel'].includes(intervention.controlType)) {
+      await syncSiteControls(siteId, userId)
+    } else {
+      await syncSiteNextControl(siteId)
+    }
   } catch (err) {
     console.error('Échéance du site non rafraîchie :', err.message)
   }
@@ -746,6 +753,13 @@ async function update(req, res) {
     const intervention = await Intervention.findById(req.params.id)
     if (!intervention) return res.status(404).json({ message: 'Intervention introuvable.' })
 
+    /* Une visite clôturée a eu lieu à sa date : la déplacer après coup donnait
+       « planifiée le 01/07, clôturée le 01/04 ». */
+    if (intervention.status === 'termine' && req.body.scheduledDate !== undefined
+        && new Date(req.body.scheduledDate || 0).toDateString() !== new Date(intervention.scheduledDate || 0).toDateString()) {
+      return res.status(409).json({ message: 'Visite clôturée : sa date ne se modifie plus.' })
+    }
+
     // Build descriptive change log before applying mutations
     const changed = []
     if (req.body.scheduledDate !== undefined) {
@@ -862,7 +876,7 @@ async function submitRapport(req, res) {
     // La visite est faite : le parc reprend ce qui a été constaté, et
     // l'échéance du site passe à la suivante.
     await pushFicheToParc(intervention, req.user)
-    await refreshNextControl(intervention)
+    await refreshNextControl(intervention, { planNext: true, userId: req.user._id })
     res.json(intervention)
   } catch (err) {
     res.status(500).json({ message: err.message })
@@ -1127,7 +1141,7 @@ async function closeIntervention(req, res) {
     // Installation : les appareils posés entrent au parc, à la date du passage.
     await completeInstallationPoses(intervention, req.user,
       intervention.startedAt || intervention.completedDate)
-    await refreshNextControl(intervention)
+    await refreshNextControl(intervention, { planNext: true, userId: req.user._id })
     // Le parc rafraîchi : une installation vient d'y faire entrer ses appareils.
     res.json(intervention.controlType === 'installation' ? await withParc(intervention) : intervention)
   } catch (err) {
@@ -1172,7 +1186,7 @@ async function closePast(req, res) {
     })
     await intervention.save()
     await completeInstallationPoses(intervention, req.user, when)
-    await refreshNextControl(intervention)
+    await refreshNextControl(intervention, { planNext: true, userId: req.user._id })
     res.json(await withParc(intervention))
   } catch (err) {
     res.status(500).json({ message: err.message })

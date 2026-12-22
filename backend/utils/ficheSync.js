@@ -229,8 +229,12 @@ async function applyNextControl(intervention, date, user, changes, dry) {
     installation:  intervention.controlType === 'installation' ? undefined : intervention.installation,
     installationSnap: intervention.controlType === 'installation' ? undefined : intervention.installationSnap,
     contract:      intervention.contract,
+    // Après un semestriel vient l'annuel, et inversement.
     controlType:   NON_CONTROL_TYPES.includes(intervention.controlType)
-      ? 'hors_contrat' : (intervention.controlType || 'hors_contrat'),
+      ? 'hors_contrat'
+      : intervention.controlType === 'semestriel' ? 'annuel'
+        : intervention.controlType === 'annuel' ? 'semestriel'
+          : (intervention.controlType || 'hors_contrat'),
     scheduledDate: shifted,
     manualDate:    true,
     status:        'planifie',

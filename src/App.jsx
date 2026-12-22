@@ -18,6 +18,7 @@ import ProductDetailPage   from './pages/ProductDetailPage'
 import ProductItemPage     from './pages/ProductItemPage'
 import ContractsPage       from './pages/ContractsPage'
 import ContractDetailPage  from './pages/ContractDetailPage'
+import PlanningReviewPage  from './pages/PlanningReviewPage'
 import SettingsPage             from './pages/SettingsPage'
 import InstallationDetailPage   from './pages/InstallationDetailPage'
 import InstallationFormPage     from './pages/InstallationFormPage'
@@ -141,6 +142,7 @@ const router = createBrowserRouter(createRoutesFromElements(
 
           <Route element={<RequireAccess module="contracts" />}>
             <Route path="/contrats"     element={<ContractsPage />} />
+            <Route path="/contrats/analyse" element={<PlanningReviewPage />} />
             <Route path="/contrats/:id" element={<ContractDetailPage />} />
           </Route>
 

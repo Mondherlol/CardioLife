@@ -2586,7 +2586,10 @@ async function planSiteControls(site, ps, clientName, contractId, opts, userId) 
   }
 
   if (opts.planControls && ps.underContract && !ps.closed) {
-    const dates = planDates({ lastControl, installDate, nextControl, controlType: ps.controlType }, opts.horizonMonths)
+    /* Une seule visite à venir par site : la suivante se prévoit à la clôture
+       de celle-ci. (Une série jusqu'à l'horizon se dédoublait avec celle que
+       le contrat crée à son tour.) */
+    const dates = planDates({ lastControl, installDate, nextControl, controlType: ps.controlType }, opts.horizonMonths).slice(0, 1)
     for (const p of dates) {
       if (takenDays.has(dayKey(p.date))) continue
       takenDays.add(dayKey(p.date))

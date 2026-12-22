@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Package, FileText,
   Wrench, Calendar, File,
   Settings, UserCircle, ChevronLeft, ChevronRight, Receipt, FileSignature,
-  ShoppingBag, FolderTree, Sparkles, Truck,
+  ShoppingBag, FolderTree, Sparkles, Truck, ClipboardCheck,
 } from 'lucide-react'
 import { useSidebar } from '../context/SidebarContext'
 import { useAuth }    from '../context/AuthContext'
@@ -19,6 +19,8 @@ const ALL_NAV = [
   { icon: Users,           label: 'Clients',          to: '/clients',     module: 'clients' },
   { icon: Package,         label: 'Stock & Produits', to: '/stock',       module: 'stock' },
   { icon: FileText,        label: 'Contrats',         to: '/contrats',    module: 'contracts' },
+  // Une seule visite prévue par contrat : revue et correction du planning.
+  { icon: ClipboardCheck,  label: 'Analyse',          to: '/contrats/analyse', module: 'contracts' },
   // Contrôles, installations, formations et remplacements : un seul suivi
   // terrain, une seule entrée de menu (onglets internes).
   { icon: Wrench,          label: 'Maintenance',      to: '/maintenance', module: 'maintenance' },
