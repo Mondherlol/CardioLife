@@ -38,7 +38,8 @@ const blankItem = taxRate => ({
 /** Ce qu'une fiche du catalogue apporte à une ligne : libellé, référence,
     prix de vente et description (contenu du pack, ou texte de la fiche produit). */
 function catalogLinePatch(entry, source) {
-  const description = source === 'pack' ? entry.content.join('\n') : (entry.description || '')
+  // Contenu d'un pack : une ligne par produit ou service, précédée d'un tiret.
+  const description = source === 'pack' ? entry.content.map(c => `- ${c}`).join('\n') : (entry.description || '')
   return {
     label: entry.name,
     reference: source === 'product' ? (entry.reference || '') : '',
