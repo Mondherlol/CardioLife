@@ -62,6 +62,14 @@ export default function LineLabelInput({
   const activeRef = useRef(null)
   useEffect(() => { revealInList(activeRef.current) }, [active])
 
+  // Le champ grandit en hauteur avec le texte : la désignation reste lisible en entier.
+  useLayoutEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`
+  }, [value])
+
   const closeAll = () => { setOpen(false); setTab('catalog') }
   // Citer n'est pas retaper la ligne : elle garde son produit du catalogue.
   const m = useDeaMention({
@@ -100,9 +108,11 @@ export default function LineLabelInput({
   }
 
   function onKeyDown(e) {
-    if (!visible) return
+    // Une désignation tient sur une ligne : Entrée n'insère pas de saut.
+    if (!visible) { if (e.key === 'Enter') e.preventDefault(); return }
     if (m.onKeyDown(e)) return
     if (m.on) {
+      if (e.key === 'Enter') e.preventDefault()
       if (e.key === 'Escape' || e.key === 'Tab') closeAll()
       return
     }
@@ -117,13 +127,15 @@ export default function LineLabelInput({
 
   return (
     <>
-      <input
+      <textarea
         ref={inputRef}
-        className={className}
+        className={`${className} bl-autogrow`}
+        rows={1}
         value={value}
         placeholder={parc.length ? `${placeholder} — @ pour citer un DAE` : placeholder}
         autoComplete="off"
-        onChange={e => { m.syncCaret(e); setOpen(true); onChange(e.target.value) }}
+        // Un collage multi-lignes devient une seule ligne.
+        onChange={e => { m.syncCaret(e); setOpen(true); onChange(e.target.value.replace(/\s*\r?\n\s*/g, ' ')) }}
         onFocus={e => { m.syncCaret(e); setOpen(true) }}
         onClick={m.syncCaret}
         onKeyUp={e => { if (!['ArrowUp', 'ArrowDown'].includes(e.key)) m.syncCaret(e) }}

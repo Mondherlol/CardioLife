@@ -1444,6 +1444,17 @@ textarea.bl-input { height: auto; padding: 8px 10px; resize: vertical; line-heig
 }
 .bl-cell:disabled { color: var(--text-muted); cursor: default; }
 .bl-cell--label { font-weight: 600; }
+/* Désignation : textarea d'une ligne qui grandit avec le texte. */
+.bl-autogrow {
+  display: block;
+  resize: none;
+  overflow: hidden;
+  min-height: 36px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bl-cell.bl-autogrow { height: auto; padding: 7px 10px; }
 .bl-cell--num { text-align: right; font-variant-numeric: tabular-nums; }
 .bl-cell--select {
   appearance: none;
